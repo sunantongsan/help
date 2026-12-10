@@ -96,26 +96,26 @@ jobs:
           script: |
             if [ "${{ matrix.api }}" = 36 ]; then adb shell svc wifi disable && adb shell svc data disable; fi
             adb install apk/app-debug.apk
-            adb shell am start -W -n com.sunantongsan.themestudio.gallery/com.sunantongsan.help.Home
+            adb shell am start -W -n com.sunantongsan.themestudio.homes/com.sunantongsan.help.Home
             for attempt in $(seq 1 14); do adb shell uiautomator dump --compressed /sdcard/home-ui.xml >/dev/null 2>&1 || true; adb shell cat /sdcard/home-ui.xml > /tmp/home-ui.xml; grep -q 'เกมเป็ดเป็ด' /tmp/home-ui.xml && break; sleep 2; done
             adb logcat -d -s chromium:I AndroidRuntime:E | tail -60
             grep -q 'เกมเป็ดเป็ด' /tmp/home-ui.xml && grep -q 'อนาคต' /tmp/home-ui.xml && grep -q 'การ์ตูน' /tmp/home-ui.xml && grep -q 'ย้อนยุค' /tmp/home-ui.xml
             bash scripts/check_theme_channel.sh ${{ matrix.api }}
             adb shell svc wifi disable
             adb shell svc data disable
-            adb shell am force-stop com.sunantongsan.themestudio.gallery
-            adb shell am start -W -n com.sunantongsan.themestudio.gallery/com.sunantongsan.help.Home
+            adb shell am force-stop com.sunantongsan.themestudio.homes
+            adb shell am start -W -n com.sunantongsan.themestudio.homes/com.sunantongsan.help.Home
             for attempt in $(seq 1 12); do adb shell uiautomator dump --compressed /sdcard/offline-ui.xml >/dev/null 2>&1 || true; adb shell cat /sdcard/offline-ui.xml >/tmp/offline-ui.xml; grep -Fq -f /tmp/expected-label /tmp/offline-ui.xml && break; sleep 1; done
             grep -Fq -f /tmp/expected-label /tmp/offline-ui.xml
             adb exec-out screencap -p > native-gallery.png
-            adb shell am start -W -a android.intent.action.VIEW -f 0x24000000 -n com.sunantongsan.themestudio.gallery/com.sunantongsan.help.Home --es themeAction appointments
+            adb shell am start -W -a android.intent.action.VIEW -f 0x24000000 -n com.sunantongsan.themestudio.homes/com.sunantongsan.help.Home --es themeAction appointments
             for attempt in $(seq 1 8); do adb shell uiautomator dump --compressed /sdcard/shortcut-ui.xml >/dev/null 2>&1 || true; adb shell cat /sdcard/shortcut-ui.xml > /tmp/shortcut-ui.xml; grep -q 'บันทึกนัด' /tmp/shortcut-ui.xml && break; sleep 1; done
             adb exec-out screencap -p > native-shortcut.png
             adb logcat -d -s chromium:I AndroidRuntime:E ThemeShortcut:I | tail -60
             cat /tmp/shortcut-ui.xml
             grep -q 'บันทึกนัด' /tmp/shortcut-ui.xml
             python3 scripts/device_wallpaper.py
-            test -z "$(adb logcat -d -b crash | grep 'Process: com.sunantongsan.themestudio.gallery' || true)"
+            test -z "$(adb logcat -d -b crash | grep 'Process: com.sunantongsan.themestudio.homes' || true)"
             adb logcat -d -s VillageWallpaper
             adb logcat -d -s VillageWallpaper:I | grep "First 3D frame displayed"
             test -z "$(adb logcat -d -s VillageWallpaper:W | grep 'Render unavailable' || true)"

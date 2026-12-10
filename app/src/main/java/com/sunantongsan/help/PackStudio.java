@@ -74,6 +74,28 @@ public class PackStudio extends Activity {
         TextView v=label(text,14,FG,true);v.setGravity(Gravity.CENTER);v.setMinHeight(dp(48));
         v.setPadding(dp(7),0,dp(7),0);v.setOnClickListener(view->action.run());return v;
     }
+    @Override protected void onResume(){
+        super.onResume();
+        ThemeUpdates.check(this,()->runOnUiThread(()->{if(!isDestroyed())render();}));
+    }
+    private void useHome(){
+        getSharedPreferences("studio",0).edit().putInt("active",pack).apply();
+        Intent home=new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME);
+        ResolveInfo current=getPackageManager().resolveActivity(home,PackageManager.MATCH_DEFAULT_ONLY);
+        if(current!=null && getPackageName().equals(current.activityInfo.packageName)){startActivity(home);return;}
+        if(Build.VERSION.SDK_INT>=29){
+            android.app.role.RoleManager role=getSystemService(android.app.role.RoleManager.class);
+            if(role!=null && role.isRoleAvailable(android.app.role.RoleManager.ROLE_HOME)){
+                try{startActivityForResult(role.createRequestRoleIntent(android.app.role.RoleManager.ROLE_HOME),601);return;}
+                catch(ActivityNotFoundException|SecurityException ignored){}
+            }
+        }
+        restoreHome();
+    }
+    @Override protected void onActivityResult(int request,int result,Intent data){
+        super.onActivityResult(request,result,data);
+        if(request==601 && result==RESULT_OK)startActivity(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME));
+    }
     private void showCatalog(){
         LinearLayout head=row();page.addView(head);
         ImageView logo=new ImageView(this);logo.setImageResource(R.drawable.studio_mark);head.addView(logo,new LinearLayout.LayoutParams(dp(34),dp(34)));
@@ -104,7 +126,10 @@ public class PackStudio extends Activity {
             new LinearLayout.LayoutParams(0,-2,1));head.addView(link("คืนหน้าหลักเดิม",this::restoreHome));
         page.addView(label(PackArt.NAMES[pack]+" · "+PackArt.TITLES[pack],24,PackArt.INK[pack],true));gap(page,6);
         Cover cover=new Cover(pack,true);cover.setBackground(bg(PackArt.PAPER[pack],18,0));cover.setClipToOutline(true);
-        page.addView(cover,new LinearLayout.LayoutParams(-1,dp(164)));gap(page,12);
+        page.addView(cover,new LinearLayout.LayoutParams(-1,dp(164)));
+        LinearLayout activate=row();page.addView(activate);
+        equal(activate,button("ดูเต็มจอ",false,()->startActivity(new Intent(this,ThemeHome.class).putExtra("preview",pack))),0);
+        equal(activate,button("ใช้ธีมทั้งหน้าหลัก",true,this::useHome),8);gap(page,6);
         String[] sections={"วิดเจ็ต","ไอคอน","พื้นหลัง"};LinearLayout tabs=row();tabs.setBackground(bg(0xffeae9de,16,0));
         tabs.setPadding(dp(3),dp(3),dp(3),dp(3));page.addView(tabs);
         for(int i=0;i<sections.length;i++){
@@ -151,15 +176,17 @@ public class PackStudio extends Activity {
             super(PackStudio.this);drawing=new PackArt(PackStudio.this,which);this.wide=wide;
         }
         @Override protected void onDraw(Canvas c){
-            int w=getWidth(),h=getHeight();drawing.wallpaper(c,w,h);c.save();
-            // Keep the illustration visible and preview the actual shortcuts on its lower edge.
-            int count=wide?5:3;float size=Math.min(h*.23f,w/(count+1.8f));
-            float inset=size*.19f,barW=count*(size+inset)+inset,barH=size+inset*2;
-            float left=(w-barW)/2,top=h-barH-h*.045f;
-            Paint glass=new Paint(Paint.ANTI_ALIAS_FLAG);glass.setColor(0xa51d2624);
-            c.drawRoundRect(left,top,left+barW,top+barH,inset*2,inset*2,glass);
-            for(int i=0;i<count;i++)drawing.icon(c,i,left+inset+i*(size+inset),top+inset,size);
-            c.restore();
+            int w=getWidth(),h=getHeight();
+            HomeAtlas atlas=new HomeAtlas(PackStudio.this,drawing.k);
+            if(wide){
+                c.drawColor(HomeAtlas.DARK[drawing.k]);
+                float aspect=h/1024f;int width=Math.round(512*aspect);c.save();c.translate((w-width)/2f,0);
+                atlas.scene(c,width,h);c.restore();
+            }else{
+                atlas.paint(c,new Rect(0,250,512,825),0,0,w,h);
+                float size=Math.min(w*.15f,h*.28f);
+                for(int n=0;n<4;n++)atlas.icon(c,n,6+n*(size+3),h-size-4,size);
+            }
         }
     }
     private void msg(String text){Toast.makeText(this,text,Toast.LENGTH_LONG).show();}

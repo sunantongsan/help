@@ -9,14 +9,12 @@ import java.util.Locale;
 
 final class PackArt {
     static final String[] NAMES={"อดีต","อนาคต","การ์ตูน","เป็ดเป็ด","วิว","ดอกไม้"};
-    static final String[] TITLES={"รถเมล์วันวาน","นครลอยฟ้า","แมวส่งสุข","ผู้พัน Nova Duck","แสงแรกบนดอย","คอสมอสแย้มบาน"};
+    static final String[] TITLES=HomeAtlas.TITLES;
     static final int[] INK={0xff4b3326,0xff25264c,0xff2d375f,0xff263f38,0xff174b53,0xff682f45};
     static final int[] PAPER={0xffffe6b7,0xffd9f8ff,0xffffed9c,0xffffe3a1,0xffe1f1da,0xffffefe7};
     static final int[] ACCENT={0xffad633c,0xff7862bc,0xffd76062,0xffbd8634,0xff498987,0xffb85e72};
     static final int[] LIGHT={0xffddb785,0xffa9dbf3,0xffaee7de,0xffa7bf9e,0xffacd2bf,0xffffb6b8};
     static final int[] MARK={R.drawable.mark_bus,R.drawable.mark_orbit,R.drawable.mark_cat,R.drawable.mark_duck,R.drawable.mark_peak,R.drawable.mark_flower};
-    private static final String[] ART={"art/portrait6.webp","art/portrait9.webp","themes/toon.webp","art/portrait13.webp","themes/vista.webp","themes/bloom.webp"};
-    private static final android.util.LruCache<Integer,Bitmap> PREVIEWS=new android.util.LruCache<>(6);
     static final int[] GLYPHS={R.drawable.launch_phone,R.drawable.kit_chat,R.drawable.launch_camera,R.drawable.kit_browser,
         R.drawable.kit_photo,R.drawable.kit_music,R.drawable.kit_map,R.drawable.kit_game,R.drawable.kit_play,
         R.drawable.kit_book,R.drawable.launch_mail,R.drawable.kit_bag};
@@ -33,29 +31,13 @@ final class PackArt {
     private void round(Canvas c,float x,float y,float w,float h,float r,int color){
         c.drawRoundRect(x,y,x+w,y+h,r,r,brush(color));
     }
-    private Bitmap picture(boolean full){
-        if(!full){Bitmap cached=PREVIEWS.get(k);if(cached!=null)return cached;}
-        BitmapFactory.Options opts=new BitmapFactory.Options();opts.inSampleSize=full?1:2;
-        try(java.io.InputStream stream=ctx.getAssets().open(ART[k])){
-            Bitmap bitmap=BitmapFactory.decodeStream(stream,null,opts);
-            if(bitmap==null)throw new IllegalStateException(ART[k]);
-            if(!full)PREVIEWS.put(k,bitmap);return bitmap;
-        }catch(java.io.IOException ex){throw new IllegalStateException(ART[k],ex);}
-    }
-    private void crop(Canvas c,Bitmap image,int w,int h){
-        float zoom=Math.max(w/(float)image.getWidth(),h/(float)image.getHeight());
-        float rw=image.getWidth()*zoom,rh=image.getHeight()*zoom;
-        float x=(w-rw)*.5f,y=(h-rh)*(k==3?.39f:.48f);
-        c.drawBitmap(image,null,new RectF(x,y,x+rw,y+rh),new Paint(Paint.ANTI_ALIAS_FLAG|Paint.FILTER_BITMAP_FLAG));
-    }
-    void wallpaper(Canvas c,int w,int h){crop(c,picture(false),w,h);}
+    void wallpaper(Canvas c,int w,int h){new HomeAtlas(ctx,k).paint(c,HomeAtlas.WALL,0,0,w,h);}
     Bitmap wallBitmap(int w,int h){
-        boolean full=w>600||h>900;Bitmap src=picture(full);
-        try{
-            Bitmap out=Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888);crop(new Canvas(out),src,w,h);return out;
-        }finally{if(full)src.recycle();}
+        Bitmap b=Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888);wallpaper(new Canvas(b),w,h);return b;
     }
     void icon(Canvas c,int g,float x,float y,float size){
+        HomeAtlas atlas=new HomeAtlas(ctx,k);
+        for(int s=0;s<8;s++)if(atlas.glyph(s)==g){atlas.icon(c,s,x,y,size);return;}
         c.save();c.translate(x,y);c.scale(size/100f,size/100f);
         switch(k){
             case 0: // A printed paper ticket with a perforated edge.

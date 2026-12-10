@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 2,
+  "revision": 3,
   "heading": "เลือกธีมหน้าจอ",
   "collections": [
     {
@@ -40,6 +40,32 @@
     "portrait9": {
       "sha256": "a277dc1ae8b100c2642718b502207721654c4cbdb02e9a538800d0d538f6d583",
       "bytes": 241216
+    }
+  },
+  "homeArt": {
+    "home0": {
+      "sha256": "1b93d01ce1e0aaf989a9901a65c0179f5512a012d94f23a9d66eefad956514b1",
+      "bytes": 221140
+    },
+    "home1": {
+      "sha256": "7c8ba38b35ce6fb7d079b8755078f09bf9d1a7ae6d599d48a5a986b6d93fdbae",
+      "bytes": 161242
+    },
+    "home2": {
+      "sha256": "0ec0fcc954ba4fc8d908aec313357f8444099f819fbfed22fa2baf4d2bc5c306",
+      "bytes": 124678
+    },
+    "home3": {
+      "sha256": "527aed25474048615a29b8729be0a81cad1bb6917aebd2ca16c45955b88ce3a0",
+      "bytes": 145546
+    },
+    "home4": {
+      "sha256": "58d3d3fd736286601cedabc1ac1b4fffb8ca094f21ffa5541a2f155565b8b2e0",
+      "bytes": 223630
+    },
+    "home5": {
+      "sha256": "c50c7e133ec725f23519b7ba67d8982bae1dcb5421ae1b720451cc275ca5f2e7",
+      "bytes": 109966
     }
   }
 }

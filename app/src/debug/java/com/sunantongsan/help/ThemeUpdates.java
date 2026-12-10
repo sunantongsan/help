@@ -26,7 +26,7 @@ final class ThemeUpdates {
     static String config(Context c){return prefs(c).getString("manifest","{}");}
     static int revision(Context c){return prefs(c).getInt("revision",0);}
     private static File folder(Context c){return new File(c.getFilesDir(),"theme-content-v1");}
-    private static boolean validKey(String s){return s.matches("pets[0-5]|scenes[0-8]|portrait([6-9]|1[0-4])");}
+    private static boolean validKey(String s){return s.matches("home[0-5]|pets[0-5]|scenes[0-8]|portrait([6-9]|1[0-4])");}
 
     static File image(Context c,int version,String key){
         if(version<=0||!validKey(key))return null;
@@ -60,7 +60,12 @@ final class ThemeUpdates {
     }
 
     private static void install(Context c,JSONObject m)throws Exception{
-        JSONObject images=m.getJSONObject("images");
+        JSONObject images=new JSONObject(m.getJSONObject("images").toString());
+        JSONObject home=m.optJSONObject("homeArt");
+        if(home!=null){
+            if(home.length()!=6)throw new IOException("Expected six home themes");
+            for(int k=0;k<6;k++)images.put("home"+k,home.getJSONObject("home"+k));
+        }
         if(images.length()>30)throw new IOException("Too many images");
         JSONArray groups=m.getJSONArray("collections");
         if(groups.length()!=4)throw new IOException("Expected four collections");
@@ -92,6 +97,8 @@ final class ThemeUpdates {
                 total+=size;
                 if(!validKey(key)||!hash.matches("[0-9a-f]{64}")||size<12||size>MAX_IMAGE||total>24L*1024*1024)
                     throw new IOException("Invalid artwork");
+                // Identical installed assets need no network transfer.
+                if(key.startsWith("home") && HomeAtlas.isBundled(c,key,hash))continue;
                 File target=new File(dir,hash+".webp");
                 if(!target.isFile()||target.length()!=size){
                     byte[] bytes=download("art/"+hash+".webp",size);
@@ -100,6 +107,7 @@ final class ThemeUpdates {
                     BitmapFactory.decodeByteArray(bytes,0,bytes.length,bounds);
                     if(!"image/webp".equals(bounds.outMimeType)||bounds.outWidth<1||bounds.outHeight<1||
                         (long)bounds.outWidth*bounds.outHeight>8000000)throw new IOException("Unsupported artwork");
+                    if(key.startsWith("home") && (bounds.outWidth!=512||bounds.outHeight!=1536))throw new IOException("Unexpected home atlas size");
                     File staged=new File(dir,"incoming.tmp");
                     try(FileOutputStream out=new FileOutputStream(staged)){out.write(bytes);out.getFD().sync();}
                     Files.move(staged.toPath(),target.toPath(),StandardCopyOption.REPLACE_EXISTING,StandardCopyOption.ATOMIC_MOVE);

@@ -25,8 +25,13 @@ if output:
     # Remove artwork withdrawn from this full snapshot.
     for old in output.glob('*.webp'):
         old.unlink()
-for key, image in pack['images'].items():
-    assert re.fullmatch(r'pets[0-5]|scenes[0-8]|portrait([6-9]|1[0-4])',key)
+home = pack.get('homeArt', {})
+if home:
+    assert set(home) == {f'home{k}' for k in range(6)}
+all_images = {**pack['images'], **home}
+assert sum(image['bytes'] for image in all_images.values()) <= 24 * 1024 * 1024
+for key, image in all_images.items():
+    assert re.fullmatch(r'home[0-5]|pets[0-5]|scenes[0-8]|portrait([6-9]|1[0-4])',key)
     assert re.fullmatch(r'[0-9a-f]{64}',image['sha256'])
     path = root / 'art' / (image['sha256'] + '.webp')
     data = path.read_bytes()

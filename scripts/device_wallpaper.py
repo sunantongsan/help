@@ -5,7 +5,7 @@ import time
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-package = 'com.sunantongsan.themestudio.gallery'
+package = 'com.sunantongsan.themestudio.homes'
 activity = package + '/com.sunantongsan.help.Home'
 def adb(*args):
     return subprocess.check_output(['adb', *args], text=True).strip()
@@ -63,7 +63,9 @@ def wait_for_pin():
     raise AssertionError(ET.tostring(tree,encoding='unicode'))
 
 homes=adb('shell','cmd','package','query-activities','--components','-a','android.intent.action.MAIN','-c','android.intent.category.HOME')
-assert package not in homes
+assert package+'/com.sunantongsan.help.ThemeHome' in homes
+system_home=next(line.strip() for line in homes.splitlines() if '/' in line and package not in line)
+adb('shell','cmd','package','set-home-activity',system_home)
 adb('shell','wm','size','420x900')
 studio()
 find('คืนหน้าหลักเดิม')
@@ -161,3 +163,17 @@ else:
 adb('shell','input','keyevent','KEYCODE_HOME');time.sleep(2)
 photo('home-3d')
 print('Confirmed active 3D wallpaper on launcher',flush=True)
+
+# Exercise the installed HOME activity, navigation, app drawer and all six local artwork sets.
+adb('shell','cmd','package','set-home-activity',package+'/com.sunantongsan.help.ThemeHome')
+adb('shell','input','keyevent','KEYCODE_HOME')
+find('แอปทั้งหมด',True)
+find('เลือกธีม · บ้านธีม',True)
+for name in ('อดีต','อนาคต','เป็ดเป็ด','วิว','ดอกไม้','การ์ตูน'):
+    find('เปิดชุด'+name,True)
+    find('ใช้ธีมทั้งหน้าหลัก',True)
+    find('แอปทั้งหมด')
+    photo('approved-'+str(('อดีต','อนาคต','เป็ดเป็ด','วิว','ดอกไม้','การ์ตูน').index(name)))
+    find('แอปทั้งหมด',True)
+    find('เลือกธีม · บ้านธีม',True)
+adb('shell','cmd','package','set-home-activity',system_home)

@@ -3,14 +3,14 @@ android {
     namespace 'com.sunantongsan.help'
     compileSdk 35
     buildTypes {
-        debug { applicationIdSuffix ".gallery" }
+        debug { applicationIdSuffix ".homes" }
     }
     defaultConfig {
         applicationId 'com.sunantongsan.themestudio'
         minSdk 26
         targetSdk 35
-        versionCode 9
-        versionName '0.9.0'
+        versionCode 11
+        versionName '0.11.0'
     }
 }
 
@@ -21,5 +21,5 @@ def freezeReleaseTheme = tasks.register('freezeReleaseTheme', Exec) {
     outputs.dir(frozenAssets)
     commandLine 'python3', rootProject.file('scripts/theme_pack.py'), frozenAssets.get().dir('frozen-theme').asFile
 }
-android.sourceSets.release.assets.srcDir(frozenAssets)
-tasks.matching { it.name == 'preReleaseBuild' || it.name == 'mergeReleaseAssets' }.configureEach { dependsOn(freezeReleaseTheme) }
+android.sourceSets.main.assets.srcDir(frozenAssets)
+tasks.matching { it.name == 'preReleaseBuild' || it.name == 'preDebugBuild' || it.name == 'mergeDebugAssets' || it.name == 'mergeReleaseAssets' }.configureEach { dependsOn(freezeReleaseTheme) }
