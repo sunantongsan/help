@@ -23,7 +23,7 @@ public final class VillageWallpaper extends WallpaperService {
         private EGLDisplay display=EGL_NO_DISPLAY;
         private EGLContext context=EGL_NO_CONTEXT;
         private EGLSurface surface=EGL_NO_SURFACE;
-        private boolean visible;
+        private boolean visible,reported;
         private int program,vertices,lastScene=-1,lastPet=-1;
         private int pos,pivot,color,time,aspect,yaw,zoom;
         private ByteBuffer data;
@@ -85,6 +85,7 @@ public final class VillageWallpaper extends WallpaperService {
                 glUniform1f(time,(SystemClock.elapsedRealtime()-start)/1000f);glUniform1f(aspect,w/(float)Math.max(h,1));
                 glUniform1f(yaw,angle);glUniform1f(zoom,1);glDrawArrays(GL_TRIANGLES,0,vertices);
                 if(!eglSwapBuffers(display,surface))throw new IOException("EGL swap");
+                if(!reported){Log.i("VillageWallpaper","First 3D frame displayed");reported=true;}
                 eglMakeCurrent(display,EGL_NO_SURFACE,EGL_NO_SURFACE,EGL_NO_CONTEXT);
             }catch(IOException|RuntimeException e){Log.w("VillageWallpaper","Render unavailable",e);release();delay=1500;}
             if(visible)handler.postDelayed(frame,delay);
