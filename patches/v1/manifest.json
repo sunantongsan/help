@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 3,
+  "revision": 4,
   "heading": "เลือกธีมหน้าจอ",
   "collections": [
     {
@@ -48,24 +48,24 @@
       "bytes": 221140
     },
     "home1": {
-      "sha256": "7c8ba38b35ce6fb7d079b8755078f09bf9d1a7ae6d599d48a5a986b6d93fdbae",
-      "bytes": 161242
+      "sha256": "b7875c0d8c8f8732b14b3c0ddefa7ceebefd71ea39edccdef20d6848c3fc25ba",
+      "bytes": 161744
     },
     "home2": {
-      "sha256": "0ec0fcc954ba4fc8d908aec313357f8444099f819fbfed22fa2baf4d2bc5c306",
-      "bytes": 124678
+      "sha256": "2105fa9e3b1a1d5d2c66a6fc09042924cc3eaf0a978903503de546ba26ea2967",
+      "bytes": 125200
     },
     "home3": {
-      "sha256": "527aed25474048615a29b8729be0a81cad1bb6917aebd2ca16c45955b88ce3a0",
-      "bytes": 145546
+      "sha256": "330ac6c6c3e992276e23dd68cfc3dc23a6e07e2ef41d6e2188932f17f8306263",
+      "bytes": 145424
     },
     "home4": {
-      "sha256": "58d3d3fd736286601cedabc1ac1b4fffb8ca094f21ffa5541a2f155565b8b2e0",
-      "bytes": 223630
+      "sha256": "72fcd4907dbf8baa4b3319c7f88e251953d41227a9db37576595929a54414ebe",
+      "bytes": 223994
     },
     "home5": {
-      "sha256": "c50c7e133ec725f23519b7ba67d8982bae1dcb5421ae1b720451cc275ca5f2e7",
-      "bytes": 109966
+      "sha256": "75ab477e3ba61c9a2449f2c3617fce46796947bdf864befa4d4e02fe81083826",
+      "bytes": 110388
     }
   }
 }
