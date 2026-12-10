@@ -28,6 +28,14 @@ public class ThemeHome extends Activity {
             v.setPadding(b.left,b.top,b.right,b.bottom);return in;
         });
         stage=new FrameLayout(this){
+            @Override protected void onMeasure(int widthSpec,int heightSpec){
+                super.onMeasure(widthSpec,heightSpec);
+                // Button centres its text using measured dimensions, including on compact phones.
+                int w=getMeasuredWidth(),h=getMeasuredHeight();
+                if(getChildCount()>9)getChildAt(9).measure(
+                    MeasureSpec.makeMeasureSpec(2*w/3-w/3,MeasureSpec.EXACTLY),
+                    MeasureSpec.makeMeasureSpec(h*713/1024-h*639/1024,MeasureSpec.EXACTLY));
+            }
             @Override protected void onLayout(boolean changed,int l,int t,int r,int b){
                 super.onLayout(changed,l,t,r,b);int w=getWidth(),h=getHeight();
                 for(int i=1;i<=8;i++){
