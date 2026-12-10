@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 1,
+  "revision": 2,
   "heading": "เลือกธีมหน้าจอ",
   "collections": [
     {
@@ -13,7 +13,7 @@
     },
     {
       "title": "อนาคต",
-      "subtitle": "จากกรุงเทพฯ สู่ดวงจันทร์",
+      "subtitle": "รถลอยฟ้าเหนือเจ้าพระยา",
       "cover": 9,
       "color": "#202945",
       "ink": "#e4fbff",
