@@ -11,10 +11,16 @@ def adb(*args):
     return subprocess.check_output(['adb', *args], text=True).strip()
 
 def find(label, tap=False, attempts=10):
+    raw='No active accessibility window yet'
     for _ in range(attempts):
-        adb('shell','uiautomator','dump','--compressed','/sdcard/wall-flow.xml')
-        raw = adb('shell','cat','/sdcard/wall-flow.xml')
-        for node in ET.fromstring(raw).iter('node'):
+        try:
+            adb('shell','uiautomator','dump','--compressed','/sdcard/wall-flow.xml')
+            raw=adb('shell','cat','/sdcard/wall-flow.xml')
+            root=ET.fromstring(raw)
+        except (subprocess.CalledProcessError,ET.ParseError):
+            time.sleep(.7)
+            continue
+        for node in root.iter('node'):
             values=[node.get(k,'').strip() for k in ('text','content-desc')]
             if not any(v.casefold()==label.casefold() or v.startswith(label+' · ') for v in values):
                 continue
