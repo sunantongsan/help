@@ -33,7 +33,7 @@ def photo(name):
 
 def home_wall_ids():
     state=adb('shell','dumpsys','wallpaper')
-    ids=re.findall(r'\bmWallpaperId=(\d+)',state)
+    ids=re.findall(r'(?m)^\s*User 0:\s*id=(\d+)',state) or re.findall(r'\bmWallpaperId=(\d+)',state)
     if not ids: raise AssertionError(state[:10000])
     return ids
 
@@ -66,15 +66,19 @@ adb('shell','am','start','-W','-n',activity)
 if find('เลือกฉาก',attempts=1):find('เลือกฉาก',True)
 find('ฉาก 3D',True)
 find('ตั้งวอลเปเปอร์ 3D',True)
-find('Set wallpaper',True)
-# Device-dependent confirmation sheet.
-if find('Home screen',attempts=2):find('Home screen',True)
-elif find('Home screen and lock screen',attempts=1):find('Home screen and lock screen',True)
-for _ in range(10):
+def world_is_active(state):
+    return any('VillageWallpaper' in line and 'mWallpaperComponent' in line for line in state.splitlines())
+
+# Picker variants offer either a single apply action or an additional destination sheet.
+for step in range(7):
     state=adb('shell','dumpsys','wallpaper')
-    if any('VillageWallpaper' in line and ('mWallpaperComponent' in line or 'mName=' in line) for line in state.splitlines()): break
-    time.sleep(1)
-else: raise AssertionError('No active 3D wallpaper on launcher: '+state[:6000])
+    if world_is_active(state):break
+    for label in ('Home screen','Set wallpaper','Apply','Set as wallpaper','Home screen and lock screen'):
+        if find(label,True,attempts=1):break
+    time.sleep(.8)
+else:
+    print(adb('shell','cat','/sdcard/wall-flow.xml')[:16000],flush=True)
+    raise AssertionError('No active 3D wallpaper on launcher: '+state[:6000])
 adb('shell','input','keyevent','KEYCODE_HOME');time.sleep(2)
 photo('home-3d')
 print('Confirmed active 3D wallpaper on launcher',flush=True)
