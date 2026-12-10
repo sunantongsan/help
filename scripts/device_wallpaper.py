@@ -108,6 +108,12 @@ find('เปิดธีมเกมเป็ดเป็ด',True)
 find('ใช้ธีมหน้าหลัก',True)
 find('กองบัญชาการเป็ด')
 find('ใช้หน้าหลักนี้',True)
+for attempt in range(15):
+    focus=adb('shell','dumpsys','window')
+    if any(('permissioncontroller' in line or 'RoleRequestActivity' in line) and 'mCurrentFocus=' in line
+           for line in focus.splitlines()): break
+    time.sleep(.3)
+else: raise AssertionError('Android did not open its HOME role selector')
 adb('shell','input','keyevent','KEYCODE_BACK')
 find('ใช้หน้าหลักนี้')
 adb('shell','cmd','package','set-home-activity',package+'/com.sunantongsan.help.ThemeHome')
