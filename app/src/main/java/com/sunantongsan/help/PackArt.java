@@ -73,21 +73,48 @@ final class PackArt {
     Bitmap wallBitmap(int w,int h){Bitmap out=Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888);wallpaper(new Canvas(out),w,h);return out;}
     void icon(Canvas c,int g,float x,float y,float size){
         c.save();c.translate(x,y);c.scale(size/100f,size/100f);
-        int[] radius={18,13,35,25};int r=radius[k];
-        int base=g%3==1?LIGHT[k]:PAPER[k];round(c,3,6,94,91,r,INK[k]);round(c,3,3,94,89,r,base);
-        Paint line=brush(ACCENT[k]);line.setStyle(Paint.Style.STROKE);line.setStrokeWidth(1.8f);
-        c.drawRoundRect(9,9,91,86,r-4,r-4,line);
-        mark(c,GLYPHS[g],INK[k],26,25,48);
-        if(k==1){c.drawCircle(80,19,2.8f,brush(INK[k]));c.drawCircle(75,23,1.3f,brush(INK[k]));}
-        if(k==2){c.drawCircle(19,17,4,brush(ACCENT[k]));c.drawCircle(26,19,3,brush(ACCENT[k]));}
-        if(k==3)mark(c,MARK[k],ACCENT[k],68,66,16);
+        switch(k){
+            case 0: // A printed paper ticket with a perforated edge.
+                round(c,4,9,92,82,12,INK[k]);round(c,4,5,92,82,12,PAPER[k]);
+                for(int i=0;i<7;i++)round(c,13+i*11,72,5,2,1,ACCENT[k]);
+                mark(c,GLYPHS[g],INK[k],26,16,49);break;
+            case 1: // An instrument face with a clipped upper corner.
+                Path face=new Path();face.moveTo(10,5);face.lineTo(73,5);face.lineTo(94,25);
+                face.lineTo(94,83);face.lineTo(84,94);face.lineTo(8,94);face.close();
+                c.drawPath(face,brush(INK[k]));Paint rim=brush(LIGHT[k]);rim.setStyle(Paint.Style.STROKE);rim.setStrokeWidth(2);
+                c.drawPath(face,rim);mark(c,GLYPHS[g],PAPER[k],24,24,50);
+                c.drawLine(16,83,36,83,rim);c.drawCircle(82,78,3,brush(0xffa2f6ef));break;
+            case 2: // A scalloped confectioner's seal.
+                for(int i=0;i<10;i++){
+                    double angle=Math.PI*i/5;
+                    c.drawCircle(50+(float)Math.cos(angle)*29,49+(float)Math.sin(angle)*29,17,brush(LIGHT[k]));
+                }
+                c.drawCircle(50,49,33,brush(PAPER[k]));mark(c,GLYPHS[g],INK[k],26,25,48);break;
+            default: // A stitched field badge, with a little duck on the hem.
+                Path badge=new Path();badge.moveTo(8,10);badge.quadTo(50,0,92,10);badge.lineTo(89,65);
+                badge.quadTo(88,79,50,96);badge.quadTo(12,79,11,65);badge.close();c.drawPath(badge,brush(INK[k]));
+                Paint seam=brush(LIGHT[k]);seam.setStyle(Paint.Style.STROKE);seam.setStrokeWidth(1.5f);
+                seam.setPathEffect(new DashPathEffect(new float[]{4,3},0));
+                c.save();c.scale(.88f,.88f,50,46);c.drawPath(badge,seam);c.restore();
+                mark(c,GLYPHS[g],PAPER[k],26,18,48);mark(c,MARK[k],0xffedbd6f,40,67,20);break;
+        }
         c.restore();
     }
     Bitmap iconBitmap(int glyph){Bitmap b=Bitmap.createBitmap(192,192,Bitmap.Config.ARGB_8888);icon(new Canvas(b),glyph,0,0,192);return b;}
     private void plate(Canvas c,int w,int h,boolean dark){
+        int tint=dark?LIGHT[k]:ACCENT[k];
         round(c,0,0,w,h,Math.min(w,h)*.15f,dark?INK[k]:PAPER[k]);
         Paint p=brush(dark?LIGHT[k]:ACCENT[k]);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(1.2f);
         c.drawRoundRect(5,5,w-5,h-5,Math.min(w,h)*.13f,Math.min(w,h)*.13f,p);
+        if(k==0){
+            for(int x=18;x<w-17;x+=14)c.drawLine(x,h-14,x+6,h-14,brush(tint));
+        }else if(k==1){
+            c.drawLine(w*.72f,12,w-20,12,p);c.drawCircle(w-17,h-15,3,brush(tint));
+        }else if(k==2){
+            for(int x=18;x<w-17;x+=15)c.drawCircle(x,h-9,2,brush(tint));
+        }else{
+            p.setPathEffect(new DashPathEffect(new float[]{5,4},0));c.drawRoundRect(10,10,w-10,h-10,Math.min(w,h)*.1f,Math.min(w,h)*.1f,p);
+        }
     }
     Bitmap clockPlate(){Bitmap b=Bitmap.createBitmap(360,220,Bitmap.Config.ARGB_8888);Canvas c=new Canvas(b);plate(c,360,220,true);
         mark(c,MARK[k],LIGHT[k],274,23,59);return b;}

@@ -5,7 +5,7 @@ import time
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-package = 'com.sunantongsan.themestudio.packs'
+package = 'com.sunantongsan.themestudio.collection'
 activity = package + '/com.sunantongsan.help.Home'
 def adb(*args):
     return subprocess.check_output(['adb', *args], text=True).strip()
@@ -50,16 +50,25 @@ def studio():
     adb('shell','am','start','-W','-n',package+'/com.sunantongsan.help.PackStudio')
 
 def wait_for_pin():
-    for _ in range(3):
-        for label in ('Add to Home screen','Add automatically','Add','Create'):
-            if find(label,True,attempts=1): return
-    raise AssertionError('Missing Android pin confirmation')
+    for _ in range(10):
+        adb('shell','uiautomator','dump','--compressed','/sdcard/pin.xml')
+        tree=ET.fromstring(adb('shell','cat','/sdcard/pin.xml'))
+        for node in tree.iter('node'):
+            title=node.get('text','').strip().lower()
+            if node.get('clickable')!='true' or title not in ('add to home screen','add automatically','add','create'):
+                continue
+            x,y,r,b=map(int,re.findall(r'-?\d+',node.get('bounds')))
+            adb('shell','input','tap',str((x+r)//2),str((y+b)//2));return
+        time.sleep(.4)
+    raise AssertionError(ET.tostring(tree,encoding='unicode'))
 
 homes=adb('shell','cmd','package','query-activities','--components','-a','android.intent.action.MAIN','-c','android.intent.category.HOME')
 assert package not in homes
 studio()
 find('คืนหน้าหลักเดิม')
-find('เป็ดเดินแถว',True)
+photo('collection-gallery')
+find('เปิดชุดเป็ดเดินแถว',True)
+find('วิดเจ็ต')
 photo('pack-studio')
 find('คืนหน้าหลักเดิม',True)
 time.sleep(.7)
@@ -74,6 +83,8 @@ time.sleep(1)
 photo('pack-clock')
 assert 'PackWidget$Clock3' in adb('shell','dumpsys','appwidget')
 studio()
+if find('เปิดชุดเป็ดเดินแถว',attempts=2): find('เปิดชุดเป็ดเดินแถว',True)
+find('พื้นหลัง',True)
 find('ตั้งวอลเปเปอร์ชุดนี้',True)
 find('ยกเลิก',True)
 before=home_wall_ids()
@@ -83,6 +94,8 @@ for _ in range(12):
     if home_wall_ids()[0]!=before[0]: break
     time.sleep(.4)
 else: raise AssertionError('Pack wallpaper did not apply')
+find('ไอคอน',True)
+photo('collection-icons')
 for _ in range(4):
     if find('เลือกไอคอนโทรศัพท์',attempts=1): break
     adb('shell','input','swipe','150','500','150','180','400')
@@ -124,7 +137,7 @@ photo('home-applied')
 print('Confirmed wallpaper ID changed on launcher',before[0],after[0],flush=True)
 
 adb('shell','am','start','-W','-n',activity)
-if find('เลือกฉาก',attempts=1):find('เลือกฉาก',True)
+find('เลือกฉาก',True)
 find('ฉาก 3D',True)
 find('ตั้งวอลเปเปอร์ 3D',True)
 def world_is_active(state):
