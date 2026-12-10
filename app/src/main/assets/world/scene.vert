@@ -20,9 +20,9 @@ void main() {
     if(m==4.0){p.x+=(p.y-o.y)*.105*sin(time*1.8+o.x);p.y-=.04*(p.y-o.y)*sin(time*1.8+o.x);}
     if(m==5.0)p.y+=.58*abs(sin(time*2.5));
     if(m==6.0)p.y=o.y+(p.y-o.y)*(1.0+.023*sin(time*2.1));
-    float radius=max(5.3,3.08/max(aspect,.36))*zoom;
-    vec3 aim=vec3(0.,.94,0.);
-    vec3 eye=aim+vec3(sin(yaw)*radius,radius*.36,cos(yaw)*radius);
+    float radius=max(7.6,5.0/max(aspect,.36))*zoom;
+    vec3 aim=vec3(0.,1.24,0.);
+    vec3 eye=aim+vec3(sin(yaw)*radius,radius*.28,cos(yaw)*radius);
     vec3 f=normalize(aim-eye);
     vec3 r=normalize(cross(f,vec3(0.,1.,0.)));
     vec3 u=cross(r,f);

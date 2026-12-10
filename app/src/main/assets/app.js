@@ -21,7 +21,8 @@ function modal(title,html=''){const d=$('#sheet');if(d.open)d.close();$('#sheet-
 function closeSheet(){if($('#sheet').open)$('#sheet').close()}
 const themeOrder=[6,7,8,0,1,2,3,4,5];
 const palettes=['#34563f','#345b59','#785338','#4d6640','#4d5b65','#38485a','#834b36','#496b53','#71603c'];
-let mode=load('mode','paint'), screenPreview=false;
+let mode=load('mode',scene>=6?'3d':'paint'), screenPreview=false;
+if(location.hash==='#paint')mode='paint';
 if(location.hash==='#3d'){scene=6;mode='3d'}
 function portrait(i){return art(i>=6?'portrait':'scenes',i)}
 function gallery(){
@@ -55,7 +56,12 @@ function startWorld(){
  const canvas=$('#village');
  if(!canvas)return;
  if(VillageView.mount(canvas,scene,pet)){$('.poster').classList.add('running-3d')}
- else{canvas.hidden=true;toast('แสดงภาพวาดแทน เครื่องนี้เปิดภาพ 3D ในแอปไม่ได้')}
+ else{
+    canvas.hidden=true;
+    const hint=$('.poster-title span');
+    if(hint)hint.textContent='ภาพวาดสำรอง · เครื่องนี้แสดงตัวอย่าง 3D ไม่ได้';
+    toast('เครื่องนี้แสดงตัวอย่าง 3D ไม่ได้ จึงแสดงภาพวาดค่ะ');
+ }
 }
 function row(i,description){const [k,t,d]=toolsList[i];return '<button class="row" data-tool="'+i+'"><span class="ico '+(i===2?'alert':i===0?'gold':'')+'">'+icon(k)+'</span><span><strong>'+t+'</strong><small>'+esc(description||d)+'</small></span><span class="arrow">›</span></button>'}
 function choices(type,items,current){return '<div class="choice-grid">'+items.map((v,i)=>'<button aria-pressed="'+(i===current)+'" class="choice '+(type==='scenes'?'theme':'')+'" data-choice="'+type+'" data-id="'+i+'"><img loading="lazy" alt="" src="'+art(type,i)+'">'+v+'</button>').join('')+'</div>'}

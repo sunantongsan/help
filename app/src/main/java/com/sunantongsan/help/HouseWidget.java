@@ -34,7 +34,11 @@ public class HouseWidget extends AppWidgetProvider {
     public void onUpdate(Context c,AppWidgetManager manager,int[] ids){
         RemoteViews v=new RemoteViews(c.getPackageName(),R.layout.widget);
         try{v.setImageViewBitmap(R.id.picture,paint(c,480,240));}catch(IOException ignored){}
-        v.setTextViewText(R.id.caption,PETS[number(c,"pet",0)]+" · เปิดบ้าน");
+        String[] scenes={"เช้าที่ชานบ้าน","ตลาดริมน้ำ","ร้านชำปากซอย","เย็นที่ปลายนา","วันฝนพรำ","สวนพระจันทร์","รถเมล์หน้ายาว","ลงแขกดำนา","ลานเล่นของเด็ก"};
+        String[] colors={"#E034563F","#E0345B59","#E0785338","#E04D6640","#E04D5B65","#E038485A","#E0834B36","#E0496B53","#E071603C"};
+        int scene=number(c,"scene",6);
+        v.setInt(R.id.caption,"setBackgroundColor",Color.parseColor(colors[scene]));
+        v.setTextViewText(R.id.caption,PETS[number(c,"pet",0)]+" · "+scenes[scene]);
         v.setOnClickPendingIntent(R.id.widget,PendingIntent.getActivity(c,0,new Intent(c,Home.class),PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT));
         manager.updateAppWidget(ids,v);
     }
