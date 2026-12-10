@@ -12,7 +12,12 @@ art = {
 }
 script = (assets / "app.js").read_text().replace("return 'art/'+key+i+'.webp'", "return ART[key+i]")
 html = (assets / "index.html").read_text()
-html = html.replace('<link rel="stylesheet" href="style.css">', "<style>" + (assets / "style.css").read_text() + "</style>")
+css = (assets / "style.css").read_text()
+for font in (assets / "fonts").glob("*.ttf"):
+    data = base64.b64encode(font.read_bytes()).decode()
+    css = css.replace("fonts/" + font.name, "data:font/ttf;base64," + data)
+license_text = (assets / "fonts/LICENSE.txt").read_text()
+html = html.replace('<link rel="stylesheet" href="style.css">', "<style>" + css + "</style><!--" + license_text + "-->")
 html = html.replace('<script defer src="app.js"></script>', "")
 html = html.replace("</body>", "<script>const ART=" + json.dumps(art) + ";\n" + script + "</script></body>")
 (output / "Baan-Muea-Wan-Wan.html").write_text(html)
