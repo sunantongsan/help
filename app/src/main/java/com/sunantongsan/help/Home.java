@@ -195,6 +195,10 @@ public class Home extends Activity {
     }
     private int lastSkin=-1;
     private class Bridge {
+        @JavascriptInterface public void previewHome(int scene){
+            if(scene<0||scene>=15)return;
+            runOnUiThread(()->startActivity(new Intent(Home.this,ThemePreview.class).putExtra("scene",scene)));
+        }
         @JavascriptInterface public void interfaceSkin(int skin){
             if(skin<0||skin>3)return;
             runOnUiThread(()->{
