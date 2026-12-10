@@ -10,7 +10,7 @@ import java.nio.charset.StandardCharsets;
 final class VillageAssets {
     private VillageAssets() {}
     static byte[] mesh(Context c,String key) throws IOException {
-        if(!key.matches("world[6-8]|pet[0-5]"))throw new IOException("Unknown mesh");
+        if(!key.matches("world([6-9]|11|13)|pet[0-5]"))throw new IOException("Unknown mesh");
         // Android packaging expands .gz source assets and drops that suffix.
         try(InputStream in=c.getAssets().open("world/"+key+".bin")){return read(in);}
     }

@@ -51,6 +51,7 @@ public class Home extends Activity {
             @Override public void onPageFinished(WebView v,String url){
                 if(!"file:///android_asset/index.html".equals(url))return;
                 pageReady=true;
+                handleShortcut();
                 if(pendingNotice!=null){notice(pendingNotice);pendingNotice=null;}
             }
         });
@@ -67,6 +68,13 @@ public class Home extends Activity {
         Intent i=getPackageManager().getLaunchIntentForPackage(pkg);
         if(i==null){if(kind.equals("gemini"))js("window.installOffer()");else notice("เครื่องนี้ยังไม่มีแอปที่เลือก");return;}
         if(speech!=null)speech.stop();launch(i,"เปิดแอปนี้ไม่ได้");
+    }
+    @Override public void onNewIntent(Intent intent){super.onNewIntent(intent);setIntent(intent);if(pageReady)handleShortcut();}
+    private void handleShortcut(){
+        String key=getIntent().getStringExtra("themeAction");getIntent().removeExtra("themeAction");
+        if("dial".equals(key))launch(new Intent(Intent.ACTION_DIAL),"ไม่พบแอปโทรศัพท์");
+        else if("appointments".equals(key))js("showPage('tools');tool(6)");
+        else if("family".equals(key))js("showPage('tools');tool(7)");
     }
     @Override public void onResume(){super.onResume();
         SharedPreferences prefs=getSharedPreferences("house",0);
@@ -90,9 +98,9 @@ public class Home extends Activity {
             new Intent(WallpaperManager.ACTION_CHANGE_LIVE_WALLPAPER).putExtra(WallpaperManager.EXTRA_LIVE_WALLPAPER_COMPONENT,new ComponentName(Home.this,VillageWallpaper.class)),
             "เครื่องนี้เปิดวอลเปเปอร์ 3D ไม่ได้"));}
         @JavascriptInterface public void chooseTheme(int pet,int scene,String mode){
-            if(pet<0||pet>=6||scene<0||scene>=9)return;
+            if(pet<0||pet>=6||scene<0||scene>=15)return;
             SharedPreferences.Editor edit=getSharedPreferences("house",0).edit().putInt("pet",pet).putInt("scene",scene);
-            if(scene>=6&&"3d".equals(mode))edit.putInt("worldScene",scene);
+            if((scene>=6&&scene<=9||scene==11||scene==13)&&"3d".equals(mode))edit.putInt("worldScene",scene);
             edit.apply();
             HouseWidget.refresh(Home.this);
         }
@@ -122,7 +130,10 @@ public class Home extends Activity {
         @JavascriptInterface public void widget(){runOnUiThread(()->{
             AppWidgetManager m=AppWidgetManager.getInstance(Home.this);
             if(!m.isRequestPinAppWidgetSupported()||!m.requestPinAppWidget(new ComponentName(Home.this,HouseWidget.class),null,null))
-                notice("กดหน้าจอหลักค้าง เลือกวิดเจ็ต แล้วเลือกบ้านเมื่อวันวาน");
+                notice("กดหน้าจอหลักค้าง เลือกวิดเจ็ต แล้วเลือกบ้านธีม");
+        });}
+        @JavascriptInterface public void pinIcon(int action,int family){runOnUiThread(()->{
+            if(!ThemeShortcut.pin(Home.this,action,family))notice("หน้าจอหลักของเครื่องนี้ยังเพิ่มไอคอนทางลัดไม่ได้");
         });}
         @JavascriptInterface public void pick(){runOnUiThread(()->{
             Intent i=new Intent(Intent.ACTION_PICK,ContactsContract.CommonDataKinds.Phone.CONTENT_URI);

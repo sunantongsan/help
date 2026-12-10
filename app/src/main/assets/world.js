@@ -23,7 +23,7 @@ const VillageView=(()=>{
         const ratio=Math.min(window.devicePixelRatio||1,1.65);
         const w=Math.max(1,Math.round(canvas.clientWidth*ratio)),h=Math.max(1,Math.round(canvas.clientHeight*ratio));
         if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
-        gl.viewport(0,0,w,h);gl.clearColor(.88,.83,.69,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+        gl.viewport(0,0,w,h);gl.clearColor(...(scene===9?[.31,.29,.49]:scene===11?[.68,.86,.89]:scene===13?[.62,.78,.76]:[.88,.83,.69]),1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
         gl.uniform1f(gl.getUniformLocation(program,'aspect'),w/h);
         gl.uniform1f(gl.getUniformLocation(program,'yaw'),yaw);
         gl.uniform1f(gl.getUniformLocation(program,'zoom'),zoom);

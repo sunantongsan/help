@@ -2,7 +2,7 @@
 const $=q=>document.querySelector(q);
 const house=window.House;
 const pets=['น้องหมา','น้องแมว','เจ้าทุย','น้องเป็ด','น้องกระต่าย','น้องนก'];
-const scenes=['เช้าที่ชานบ้าน','ตลาดริมน้ำ','ร้านชำปากซอย','เย็นที่ปลายนา','วันฝนพรำ','สวนพระจันทร์','รถเมล์หน้ายาว','ลงแขกดำนา','ลานเล่นของเด็ก'];
+const scenes=['เช้าที่ชานบ้าน','ตลาดริมน้ำ','ร้านชำปากซอย','เย็นที่ปลายนา','วันฝนพรำ','สวนพระจันทร์','รถเมล์หน้ายาว','ลงแขกดำนา','ลานเล่นของเด็ก','มหานครยามเย็น','สถานีบนดวงจันทร์','ร้านขนมสตรอว์เบอร์รี','บ้านต้นไม้เหนือเมฆ','ผู้พันเป็ดออกตรวจ','ป้อมช่างเป็ด'];
 const icons={
  house:'M3 11 12 4l9 7 M5 10v10h14V10 M10 20v-6h4v6', flower:'M12 12c-11-11 4-14 2-3 9-8 13 6 2 6 4 11-9 11-8 1-10 2-11-10-1-7Z',grid:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',voice:'M9 5a3 3 0 016 0v6a3 3 0 01-6 0z M5 11a7 7 0 0014 0 M12 18v4 M8 22h8',volume:'M3 10h4l5-4v12l-5-4H3z M16 8q4 4 0 8 M19 5q7 7 0 14',mute:'M3 10h4l5-4v12l-5-4H3z M16 9l6 6 M22 9l-6 6', wallet:'M3 7l13-4 2 4 M3 7h18v13H3z M16 11h5v5h-5z',mail:'M3 5h18v14H3z M4 6l8 7 8-7',shield:'M12 3l8 3v6q0 6-8 10-8-4-8-10V6z M12 8v6 M12 17h.1',phone:'M6 3l4 4-2 3q2 4 6 6l3-2 4 4-2 3Q6 21 3 7z',clock:'M12 3a9 9 0 100 18 9 9 0 000-18 M12 7v6l4 2',user:'M12 3a4 4 0 100 8 4 4 0 000-8 M4 21v-2a8 6 0 0116 0v2',spark:'M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5z',apps:'M3 4h7v7H3z M14 4h7v7h-7z M3 15h7v6H3z M14 15h7v6h-7z'};
 function icon(k){return '<svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="'+icons[k]+'"/></svg>'}
@@ -21,36 +21,59 @@ function modal(title,html=''){const d=$('#sheet');if(d.open)d.close();$('#sheet-
 function closeSheet(){if($('#sheet').open)$('#sheet').close()}
 const themeOrder=[6,7,8,0,1,2,3,4,5];
 const palettes=['#34563f','#345b59','#785338','#4d6640','#4d5b65','#38485a','#834b36','#496b53','#71603c'];
-let mode=load('mode',scene>=6?'3d':'paint'), screenPreview=false;
+const collections=[
+ {title:'ย้อนยุค',subtitle:'วิถีไทยเมื่อวันวาน',cover:6,ids:themeOrder},
+ {title:'อนาคต',subtitle:'มหานครและดวงดาว',cover:9,ids:[9,10]},
+ {title:'การ์ตูน',subtitle:'โลกขนมและก้อนเมฆ',cover:11,ids:[11,12]},
+ {title:'เกมเป็ดเป็ด',subtitle:'กองทัพ Nova Duck',cover:13,ids:[13,14]}
+];
+const familyOf=id=>id<9?0:id<11?1:id<13?2:3;
+const hasWorld=id=>[6,7,8,9,11,13].includes(id);
+const clockTime=()=>new Date().toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+const dockKeys=['phone','clock','user'];
+const swatches=['#82492f','#244175','#944868','#49543a'];
+let collection=null, mode=load('mode','paint'), screenPreview=false;
+function catalog(){
+ return '<section class="catalog-head"><h1>เลือกธีมหน้าจอ</h1><button class="voice-pill" id="talk" aria-label="เลือกธีมด้วยเสียง">'+icon('voice')+'</button></section><div class="collections">'+collections.map((f,i)=>
+ '<button class="look family-'+i+'" data-family="'+i+'" aria-label="เปิดธีม'+f.title+'"><div class="look-art"><img src="'+portrait(f.cover)+'" alt=""><div class="mini-time" aria-hidden="true">'+clockTime()+'</div><div class="mini-dock" aria-hidden="true">'+dockKeys.map(k=>'<i>'+icon(k)+'</i>').join('')+'</div></div><div class="look-caption"><strong>'+f.title+'</strong><small>'+f.subtitle+'</small><span aria-hidden="true">↗</span></div></button>').join('')+'</div>';
+}
+function openCollection(id){
+ collection=id;const f=collections[id], saved=load('scene',6);
+ scene=f.ids.includes(scene)?scene:f.ids.includes(saved)?saved:f.cover;
+ mode=scene===saved&&hasWorld(scene)?load('mode','paint'):'paint';
+ page='home';screenPreview=true;closeSheet();render();window.scrollTo(0,0);
+}
+if(location.hash==='#duck'){scene=13;collection=3;mode='paint';screenPreview=true}
 if(location.hash==='#paint')mode='paint';
-if(location.hash==='#3d'){scene=6;mode='3d'}
+if(location.hash==='#3d'){scene=6;collection=0;mode='3d'}
 function portrait(i){return art(i>=6?'portrait':'scenes',i)}
 function gallery(){
- return '<div class="theme-grid">'+themeOrder.map(i=>'<button class="theme-tile" data-choice="scenes" data-id="'+i+'" aria-pressed="'+(i===scene)+'"><img src="'+portrait(i)+'" alt=""><span>'+scenes[i]+'</span>'+(i>=6?'<em>3D</em>':'')+'</button>').join('')+'</div>';
+ return '<div class="theme-grid">'+collections[familyOf(scene)].ids.map(i=>'<button class="theme-tile" data-choice="scenes" data-id="'+i+'" aria-pressed="'+(i===scene)+'"><img src="'+portrait(i)+'" alt=""><span>'+scenes[i]+'</span>'+(hasWorld(i)?'<em>3D</em>':'')+'</button>').join('')+'</div>';
 }
 function stage(){
- const can3d=scene>=6;
+ const can3d=hasWorld(scene);
  const date=new Date();
  const time=date.toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'});
- return '<section class="poster'+(screenPreview?' phone-view':'')+'"><img class="scene-art" src="'+portrait(scene)+'" alt="'+scenes[scene]+'">'+
+ return '<section class="poster family-'+familyOf(scene)+(screenPreview?' phone-view':'')+'"><img class="scene-art" src="'+portrait(scene)+'" alt="'+scenes[scene]+'">'+
   (mode==='3d'&&can3d?'<canvas id="village" tabindex="0" aria-label="ฉากสามมิติ ลากซ้ายขวาเพื่อหมุน"></canvas>':'')+
   '<div class="poster-shade"></div><div class="mode-switch"><button data-mode="paint" aria-pressed="'+(mode==='paint')+'">ภาพวาด</button>'+
   (can3d?'<button data-mode="3d" aria-pressed="'+(mode==='3d')+'">ฉาก 3D</button>':'')+'</div>'+
   '<button class="view-btn" id="screen-preview">'+(screenPreview?'ปิดตัวอย่าง':'ลองบนหน้าจอ')+'</button>'+
   (screenPreview?'<div class="sample-clock"><strong>'+time+'</strong>'+date.toLocaleDateString('th-TH',{weekday:'long',day:'numeric',month:'long'})+'</div>':'')+
   '<img class="poster-pet" src="'+art('pets',pet)+'" alt="'+pets[pet]+'">'+
-  (screenPreview?'<div class="sample-dock" aria-label="ตัวอย่างตำแหน่งไอคอน">'+['phone','mail','clock','apps'].map(k=>'<i>'+icon(k)+'</i>').join('')+'</div>':
-  '<div class="poster-title"><div>บ้านเมื่อวันวาน</div><h1>'+scenes[scene]+'</h1><span>'+pets[pet]+' · '+(mode==='3d'?'ลากภาพเพื่อหมุน':'วอลเปเปอร์ภาพวาด')+'</span></div>')+'</section>';
+  (screenPreview?'<div class="sample-dock" aria-label="ตัวอย่างตำแหน่งไอคอน">'+dockKeys.map(k=>'<i>'+icon(k)+'</i>').join('')+'</div>':
+  '<div class="poster-title"><div>'+collections[familyOf(scene)].title+'</div><h1>'+scenes[scene]+'</h1><span>'+pets[pet]+' · '+(mode==='3d'?'ลากภาพเพื่อหมุน':'วอลเปเปอร์ภาพวาด')+'</span></div>')+'</section>';
 }
 function applyTheme(){
- const current=mode==='3d'&&scene>=6?'3d':'paint';
+ const current=mode==='3d'&&hasWorld(scene)?'3d':'paint';
  if(house)house.chooseTheme(pet,scene,current);
  save('pet',pet);save('scene',scene);save('mode',current);
  modal('ใช้ธีม'+scenes[scene]);panel('ธีมของคุณ · '+pets[pet]);
  if(!house){panel('บันทึกในตัวอย่างนี้แล้ว ใช้ไฟล์ APK เพื่อตั้งหน้าจอโทรศัพท์');action('ดูตัวอย่างหน้าจอ',()=>{closeSheet();screenPreview=true;render()});return}
  if(current==='3d'){action('ตั้งวอลเปเปอร์ 3D บนหน้าจอ',()=>{closeSheet();house.wall3d()})}
  else{action('ตั้งวอลเปเปอร์ภาพเคลื่อนไหว',()=>{closeSheet();house.liveWallpaper()});action('ตั้งภาพนิ่ง',()=>{closeSheet();house.wallpaper()},'secondary')}
- action('เพิ่มวิดเจ็ตเพื่อนบนหน้าจอ',()=>{closeSheet();house.widget()},'secondary');
+ action('เพิ่มไอคอนทางลัด',()=>{modal('เลือกไอคอนบนหน้าจอ');['โทรศัพท์','นัดหมาย','คนในบ้าน'].forEach((t,i)=>action(t,()=>{closeSheet();house.pinIcon(i,familyOf(scene))},'secondary'))},'secondary');
+ action('เพิ่มวิดเจ็ตนาฬิกาและเพื่อน',()=>{closeSheet();house.widget()},'secondary');
 }
 function startWorld(){
  const canvas=$('#village');
@@ -69,15 +92,16 @@ function render(){
  VillageView.stop();
  const root=$('#content');
  document.body.dataset.page=page;
- document.documentElement.style.setProperty('--forest',palettes[scene]);
- if(page==='home')root.innerHTML=stage()+'<div class="theme-actions"><button class="cta" id="apply-theme">'+icon('flower')+' ใช้ธีมนี้</button><button class="secondary" id="edit-pet">'+icon('user')+' เปลี่ยนเพื่อน</button></div><div class="section"><h2>เลือกฉากของคุณ</h2><span class="sub">9 ฉาก</span></div>'+gallery();
+ document.documentElement.style.setProperty('--forest',(page==='home'&&collection===null?'#3b3844':palettes[scene]||swatches[familyOf(scene)]));
+ if(page==='home'&&collection===null)root.innerHTML=catalog();
+ if(page==='home'&&collection!==null)root.innerHTML='<div class="collection-title"><button data-page="home" aria-label="กลับไปเลือกธีม">‹</button><h1>'+collections[collection].title+'</h1></div>'+stage()+'<h2 class="variant-name">'+scenes[scene]+'</h2>'+'<div class="theme-actions"><button class="cta" id="apply-theme">'+icon('flower')+' ใช้ธีมนี้</button><button class="secondary" id="edit-pet">'+icon('user')+' เปลี่ยนเพื่อน</button></div><div class="section"><h2>เลือกฉากของคุณ</h2><span class="sub">'+collections[collection].ids.length+' ฉาก</span></div>'+gallery();
  if(page==='dress')root.innerHTML='<div class="pagehead"><h1>เลือกเพื่อนประจำธีม</h1></div>'+choices('pets',pets,pet)+'<div class="section"><h2>'+scenes[scene]+' กับ'+pets[pet]+'</h2></div>'+stage()+'<button class="cta" id="apply-theme">ใช้ธีมนี้</button><button class="secondary" id="full-art">ดูภาพวาดเต็ม</button>';
  if(page==='tools')root.innerHTML='<div class="pagehead"><h1>ตัวช่วยประจำบ้าน</h1></div><button class="talk" id="talk"><span class="ico">'+icon('voice')+'</span><strong>คุยกับ'+pets[pet]+'</strong></button><div class="items">'+toolsList.map((_,i)=>row(i)).join('')+'</div>';
  startWorld();
  document.querySelectorAll('[data-page]').forEach(b=>{if(b.dataset.page===page)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
  $('#sound').innerHTML=icon(voiced?'volume':'mute');$('#sound').setAttribute('aria-pressed',voiced);
 }
-function showPage(p){if(!['home','dress','tools'].includes(p))return;closeSheet();page=p;render();window.scrollTo(0,0)}
+function showPage(p){if(!['home','dress','tools'].includes(p))return;closeSheet();page=p;if(p==='home')collection=null;render();window.scrollTo(0,0)}
 
 function hear(title,t){panel(t);speak(t);action('ฟังอีกครั้ง',()=>speak(t),'secondary')}
 const risk='ระวังก่อนโอนค่ะ คนส่งอ้างว่าเป็นลูก เปลี่ยนเบอร์ และขอเงินด่วน ลองโทรถามที่เบอร์เดิมก่อนนะคะ';
@@ -106,6 +130,9 @@ function appointmentPanel(){
  for(const a of [...appts].sort((x,y)=>x.at-y.at)){panel(a.text+' · '+new Date(a.at).toLocaleString('th-TH',{dateStyle:'medium',timeStyle:'short'}));action('ยกเลิกนัดนี้',()=>{if(house)house.cancelReminder(String(a.id));appts=appts.filter(x=>x.id!==a.id);save('appointments',appts);tool(6)},'secondary')}
 }
 function command(t){const rules=[[/เบอร์ลูก|เบอร์ญาติ|หาลูก|คนในบ้าน|ลูกสาว|โทรหา/,7],[/เงิน|ยอด|ซิม|หัก/,0],[/โกง|เสี่ยง|หลอก/,2],[/ข้อความ|ไลน์เข้า|อ่าน/,1],[/บันทึกเบอร์|จำเบอร์|จำชื่อ/,3],[/นัด|เตือน/,6],[/กูเกิล|กูเกิ้ล|ถาม|ข่าว|มินิ/,5],[/เปิดแอป/,4]];
+ const requested=[/ย้อนยุค|ธีมเก่า/,/อนาคต/,/การ์ตูน/,/เป็ดเป็ด|เกมเป็ด/].findIndex(r=>r.test(t));
+ if(requested>=0){openCollection(requested);return}
+ if(/ใช้ธีมนี้/.test(t)){if(page==='home'&&collection===null)openCollection(familyOf(scene));applyTheme();return}
  if(/แต่งบ้าน|เลือกเพื่อน|เลือกฉาก/.test(t)){showPage('dress');return}
  if(/เปิดไลน์|เปิดไลน|เปิดยูทู[บป]/.test(t)){openExternal(t.includes('ไล')?'line':'youtube');return}
  if(/หยุด|พอก่อน/.test(t)){closeSheet();stopSound();return}
@@ -117,20 +144,22 @@ function stopSound(){if(house)house.stopSpeech();else window.speechSynthesis?.ca
 function listen(mode){stopSound();if(house){house.listen(mode);return}const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){toast('เครื่องนี้ยังไม่มีระบบฟังเสียง เลือกคำสั่งตัวอย่างได้');return}try{const r=new R();r.lang='th-TH';r.onresult=e=>window.heard(mode,e.results[0][0].transcript);r.onerror=()=>toast('ยังไม่ได้ยินเสียง ลองใหม่หรือเลือกคำสั่งตัวอย่าง');r.start()}catch{toast('เริ่มฟังเสียงไม่ได้')}}
 window.heard=(mode,t)=>{if(mode==='name'&&$('#person'))$('#person').value=t;else if(mode==='appointment'&&$('#subject'))$('#subject').value=t;else if(mode==='command')command(t)};
 window.notice=toast;
-window.nativeBack=()=>{if($('#sheet').open){closeSheet();return true}if(page!=='home'){showPage('home');return true}return false};
+window.nativeBack=()=>{if($('#sheet').open){closeSheet();return true}if(page!=='home'||collection!==null){showPage('home');return true}return false};
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.page)showPage(b.dataset.page);
+ else if(b.dataset.family!==undefined)openCollection(Number(b.dataset.family));
  else if(b.dataset.tool!==undefined)tool(Number(b.dataset.tool));
  else if(b.dataset.mode){mode=b.dataset.mode;render()}
  else if(b.id==='screen-preview'){screenPreview=!screenPreview;render()}
  else if(b.id==='apply-theme'){applyTheme()}
  else if(b.id==='edit-pet'){showPage('dress')}
- else if(b.dataset.choice){if(b.dataset.choice==='pets')pet=+b.dataset.id;else{scene=+b.dataset.id;if(scene<6)mode='paint';window.scrollTo(0,0)}render()}
- else if(b.id==='full-art'){modal(scenes[scene]);const img=document.createElement('img');img.src=art('scenes',scene);img.alt=scenes[scene];img.style.width='100%';$('#sheet-body').append(img)}
+ else if(b.dataset.choice){if(b.dataset.choice==='pets')pet=+b.dataset.id;else{scene=+b.dataset.id;if(!hasWorld(scene))mode='paint';window.scrollTo(0,0)}render()}
+ else if(b.id==='full-art'){modal(scenes[scene]);const img=document.createElement('img');img.src=scene>=9?portrait(scene):art('scenes',scene);img.alt=scenes[scene];img.style.width='100%';$('#sheet-body').append(img)}
  else if(b.id==='talk'){talkPanel();if(house)listen('command')}
  else if(b.id==='close'){closeSheet();stopSound()}
  else if(b.id==='sound'){voiced=!voiced;save('voiced',voiced);stopSound();render();toast(voiced?'เปิดเสียงผู้ช่วยแล้ว':'ปิดเสียงผู้ช่วยแล้ว')}
  else if(b.id==='wall'||b.id==='widget'){if(house){if(b.id==='wall'){modal('ตั้งวอลเปเปอร์');action('ภาพเคลื่อนไหว',()=>{closeSheet();house.liveWallpaper()});action('ภาพนิ่ง',()=>{closeSheet();house.wallpaper()},'secondary')}else house.widget()}else toast('ฟังก์ชันนี้ใช้ได้ในแอป Android')}
 });
 $('#sheet').addEventListener('click',e=>{if(e.target===$('#sheet'))closeSheet()});
+setInterval(()=>{document.querySelectorAll('.mini-time,.sample-clock strong').forEach(e=>e.textContent=clockTime())},15000);
 document.querySelectorAll('[data-icon]').forEach(x=>x.innerHTML=icon(x.dataset.icon));render();

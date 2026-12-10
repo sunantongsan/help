@@ -183,7 +183,84 @@ def companion(idx):
         tube((x-.1,y+.62,z+.23),(x-.11,y+.60,z+.42),.076,.015,'cc8b45')
         for side in (-1,1):oval(x+side*.24,y+.36,z,.066,.16,.14,body)
     group()
+def neon_city():
+    box(0,-.15,0,80,.3,80,'263552')
+    rng=random.Random(2100)
+    for z in (-8,-5.6,-3.4):
+        for ix in range(-5,6):
+            x=ix*1.45+rng.uniform(-.2,.2); h=rng.uniform(2.1,6.8)
+            shade=rng.choice(['425787','354c80','753f74','405d86'])
+            box(x,h/2,z,1.03,h,.93,shade)
+            tube((x,h,z),(x,h+.65,z),.47,.30,shade)
+            for level in range(1,int(h*3)):
+                tint='97f8ef' if ix%3 else 'ffbc9b'
+                box(x,.3*level,z+.478,.67,.035,.025,tint)
+    # Elevated transit platform and neon train.
+    for x in (-4,-1,2,5):box(x,.43,-.52,.26,.86,.44,'565a82')
+    box(0,.91,-.52,14,.16,.83,'a8c7c8')
+    for z in (-.85,-.2):box(0,1.03,z,14,.07,.06,'66f2e6')
+    group(1)
+    oval(0,1.48,-.52,2.03,.49,.48,'f1cccc',22,8)
+    oval(-.23,1.65,-.51,1.58,.32,.48,'506484',20,8)
+    for x in (-1.25,-.85,-.45,-.05,.35,.75,1.15):box(x,1.62,-.04,.26,.22,.03,'8de3f1')
+    group()
+    for x in (-3.8,3):
+        tube((x,0,1.7),(x,1.85,1.7),.055,.045,'91b5c5')
+        oval(x,1.89,1.7,.14,.13,.14,'ffe7a1')
+def sweet_shop():
+    box(0,-.13,0,55,.26,55,'a7ceaf')
+    box(0,.03,1.7,7,.12,1.0,'f7d3b1')
+    # A cream-layered cake counter and a berry dome.
+    for y,r,h,col in [(.12,2.0,.16,'eeb59c'),(.65,1.68,1.05,'ffe2b3'),(1.26,1.78,.22,'eba4aa'),(1.49,1.63,.22,'fff0cf')]:
+        tube((0,y-h/2,-.46),(0,y+h/2,-.46),r,r,col,32)
+    oval(0,1.55,-.46,1.58,1.28,1.56,'db5871',28,14)
+    for a in range(18):
+        angle=a*math.pi/9
+        oval(1.51*math.cos(angle),1.81,-.46+1.51*math.sin(angle),.065,.10,.065,'ffe2a6')
+    for i in range(6):
+        angle=i*math.pi/3
+        oval(.36*math.cos(angle),2.72,-.46+.36*math.sin(angle),.47,.11,.43,'79a27c')
+    box(0,.56,1.16,.63,1.05,.12,'996456')
+    box(0,.74,1.235,.41,.47,.03,'bdd9cb')
+    for side in (-1,1):
+        box(side*.92,.66,.89,.48,.55,.13,'a6d5d5')
+        for j in range(4):box(side*.92+(j-1.5)*.17,1.03,1.01,.17,.14,.4,['ee8da3','fff0cc'][j%2])
+    for x,z in [(-2.65,-.9),(2.8,-1.7),(-3.4,-4),(3.6,-4.8)]:
+        tube((x,0,z),(x,1.85,z),.09,.07,'bb927c')
+        for dx,dy,dz in [(-.33,0,0),(.3,.1,0),(0,.43,0)]:
+            oval(x+dx,1.8+dy,z+dz,.55,.58,.55,'eaa6cb',12,6)
+def colonel():
+    box(0,-.12,0,40,.24,40,'acb87c')
+    box(0,.04,0,3.8,.14,2,'dfc89c')
+    # Wooden palisade, command post and regimental flag.
+    for i in range(25):
+        x=(i-12)*.32
+        tube((x,0,-2.3),(x,1.14,-2.3),.17,.16,'b18c59')
+        tube((x,1.14,-2.3),(x,1.39,-2.3),.16,.01,'d6ae77')
+    for x in (-3.3,3.3):
+        hut(x,-2.68,1.12)
+    tube((2,0,-1.8),(2,3.47,-1.8),.06,.04,'c5aa7e')
+    box(2.49,3.03,-1.8,.93,.55,.04,'526850');oval(2.49,3.03,-1.76,.13,.14,.03,'f6d37e')
+    group(6,(0,0,0))
+    for side in (-1,1):
+        oval(side*.30,.22,.1,.32,.15,.43,'eaa945')
+    oval(0,.89,0,.73,.79,.64,'536653',20,10)
+    oval(0,1.78,.06,.67,.60,.61,'ffedcf',24,12)
+    oval(0,1.58,.58,.38,.145,.31,'f4af55',20,8)
+    for side in (-1,1):
+        oval(side*.257,1.86,.61,.083,.104,.046,'343c37')
+        oval(side*.257-.018,1.89,.651,.022,.025,.012,'fff5d8')
+        oval(side*.68,1.03,.02,.2,.46,.24,'657b5f')
+        box(side*.57,1.26,.06,.32,.1,.36,'e4c77f')
+    tube((0,2.13,.05),(0,2.34,.05),.68,.76,'586d55',30)
+    oval(0,2.12,.57,.63,.071,.30,'354439',20,8)
+    oval(0,2.23,.75,.108,.12,.023,'f6d381')
+    for y in (.78,.98,1.18):oval(0,y,.605,.05,.055,.025,'ebca78')
+    tube((-.81,.08,.45),(-.81,1.12,.45),.045,.055,'765643')
+    oval(-.81,1.14,.45,.095,.081,.08,'dcc78f')
+    group()
+
 def write(stem):
     (root/(stem+'.bin.gz')).write_bytes(gzip.compress(verts,compresslevel=9,mtime=0));verts.clear();group()
-for i,fn in [(6,bus),(7,rice),(8,yard)]:fn();write('world'+str(i))
+for i,fn in [(6,bus),(7,rice),(8,yard),(9,neon_city),(11,sweet_shop),(13,colonel)]:fn();write('world'+str(i))
 for i in range(6):companion(i);write('pet'+str(i))

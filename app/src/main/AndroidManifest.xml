@@ -7,7 +7,7 @@
         <package android:name="jp.naver.line.android"/><package android:name="com.google.android.youtube"/>
         <package android:name="com.google.android.apps.bard"/><package android:name="com.google.android.googlequicksearchbox"/>
     </queries>
-    <application android:label="ธีมบ้านเมื่อวันวาน" android:icon="@drawable/icon" android:theme="@android:style/Theme.Material.Light.NoActionBar" android:allowBackup="false">
+    <application android:label="บ้านธีม" android:icon="@drawable/icon" android:theme="@android:style/Theme.Material.Light.NoActionBar" android:allowBackup="false">
         <activity android:name=".Home" android:exported="true">
             <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
         </activity>
@@ -19,7 +19,7 @@
             <intent-filter><action android:name="android.service.wallpaper.WallpaperService"/></intent-filter>
             <meta-data android:name="android.service.wallpaper" android:resource="@xml/wallpaper"/>
         </service>
-        <service android:name=".VillageWallpaper" android:label="บ้านเมื่อวันวาน 3D" android:exported="true" android:permission="android.permission.BIND_WALLPAPER">
+        <service android:name=".VillageWallpaper" android:label="บ้านธีม 3D" android:exported="true" android:permission="android.permission.BIND_WALLPAPER">
             <intent-filter><action android:name="android.service.wallpaper.WallpaperService"/></intent-filter>
             <meta-data android:name="android.service.wallpaper" android:resource="@xml/wallpaper"/>
         </service>

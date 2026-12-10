@@ -70,6 +70,10 @@ public final class VillageWallpaper extends WallpaperService {
             data.position(0);glEnableVertexAttribArray(pos);glVertexAttribPointer(pos,3,GL_SHORT,false,16,data);
             data.position(6);glEnableVertexAttribArray(pivot);glVertexAttribPointer(pivot,3,GL_SHORT,false,16,data);
             data.position(12);glEnableVertexAttribArray(color);glVertexAttribPointer(color,4,GL_UNSIGNED_BYTE,false,16,data);
+            if(scene==9)glClearColor(.31f,.29f,.49f,1);
+            else if(scene==11)glClearColor(.68f,.86f,.89f,1);
+            else if(scene==13)glClearColor(.62f,.78f,.76f,1);
+            else glClearColor(.88f,.83f,.69f,1);
             lastScene=scene;lastPet=pet;
         }
         private void draw(){

@@ -43,6 +43,7 @@ jobs:
           rm smoke.html
           google-chrome --headless --no-sandbox --use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader --hide-scrollbars --user-data-dir="$RUNNER_TEMP/house-photo" --window-size=414,900 --virtual-time-budget=1500 --screenshot="$PWD/Baan-Muea-Wan-Wan.png" "file://$PWD/Baan-Muea-Wan-Wan.html#paint"
           google-chrome --headless --no-sandbox --use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader --hide-scrollbars --user-data-dir="$RUNNER_TEMP/house-3d" --window-size=414,900 --virtual-time-budget=900 --screenshot="$PWD/Baan-Muea-Wan-Wan-3D.png" "file://$PWD/Baan-Muea-Wan-Wan.html#3d"
+          google-chrome --headless --no-sandbox --hide-scrollbars --user-data-dir="$RUNNER_TEMP/duck-photo" --window-size=414,900 --virtual-time-budget=1000 --screenshot="$PWD/Nova-Duck-theme.png" "file://$PWD/Baan-Muea-Wan-Wan.html#duck"
       - uses: actions/upload-artifact@v4
         with:
           name: Baan-Muea-Wan-Wan-Android
@@ -73,14 +74,14 @@ jobs:
           target: google_apis
           script: |
             adb install apk/app-debug.apk
-            adb shell am start -W -n com.sunantongsan.help.theme/com.sunantongsan.help.Home
+            adb shell am start -W -n com.sunantongsan.themestudio/com.sunantongsan.help.Home
             sleep 3
             adb exec-out screencap -p > native-gallery.png
-            adb shell am start -W -a android.service.wallpaper.CHANGE_LIVE_WALLPAPER --ecn android.service.wallpaper.extra.LIVE_WALLPAPER_COMPONENT com.sunantongsan.help.theme/com.sunantongsan.help.VillageWallpaper
+            adb shell am start -W -a android.service.wallpaper.CHANGE_LIVE_WALLPAPER --ecn android.service.wallpaper.extra.LIVE_WALLPAPER_COMPONENT com.sunantongsan.themestudio/com.sunantongsan.help.VillageWallpaper
             sleep 3
-            adb shell dumpsys activity services com.sunantongsan.help.theme | grep VillageWallpaper
+            adb shell dumpsys activity services com.sunantongsan.themestudio | grep VillageWallpaper
             adb exec-out screencap -p > native-3d.png
-            test -z "$(adb logcat -d -b crash | grep 'Process: com.sunantongsan.help.theme' || true)"
+            test -z "$(adb logcat -d -b crash | grep 'Process: com.sunantongsan.themestudio' || true)"
             adb logcat -d -s VillageWallpaper
             adb logcat -d -s VillageWallpaper:I | grep "First 3D frame displayed"
             test -z "$(adb logcat -d -s VillageWallpaper:W | grep 'Render unavailable' || true)"

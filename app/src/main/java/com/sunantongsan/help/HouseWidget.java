@@ -15,7 +15,7 @@ public class HouseWidget extends AppWidgetProvider {
     }
     static Bitmap paint(Context c,int w,int h) throws IOException {
         int scene=number(c,"scene",6);
-        Bitmap bg=asset(c,h>w&&scene>=6?"portrait":"scenes",scene),pet=asset(c,"pets",number(c,"pet",0));
+        Bitmap bg=asset(c,scene>=9||(h>w&&scene>=6)?"portrait":"scenes",scene),pet=asset(c,"pets",number(c,"pet",0));
         Bitmap result=Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888);
         Canvas canvas=new Canvas(result); Paint brush=new Paint(Paint.ANTI_ALIAS_FLAG|Paint.FILTER_BITMAP_FLAG);
         float ratio=Math.max(w/(float)bg.getWidth(),h/(float)bg.getHeight());
@@ -34,9 +34,10 @@ public class HouseWidget extends AppWidgetProvider {
     public void onUpdate(Context c,AppWidgetManager manager,int[] ids){
         RemoteViews v=new RemoteViews(c.getPackageName(),R.layout.widget);
         try{v.setImageViewBitmap(R.id.picture,paint(c,480,240));}catch(IOException ignored){}
-        String[] scenes={"เช้าที่ชานบ้าน","ตลาดริมน้ำ","ร้านชำปากซอย","เย็นที่ปลายนา","วันฝนพรำ","สวนพระจันทร์","รถเมล์หน้ายาว","ลงแขกดำนา","ลานเล่นของเด็ก"};
-        String[] colors={"#E034563F","#E0345B59","#E0785338","#E04D6640","#E04D5B65","#E038485A","#E0834B36","#E0496B53","#E071603C"};
+        String[] scenes={"เช้าที่ชานบ้าน","ตลาดริมน้ำ","ร้านชำปากซอย","เย็นที่ปลายนา","วันฝนพรำ","สวนพระจันทร์","รถเมล์หน้ายาว","ลงแขกดำนา","ลานเล่นของเด็ก","มหานครยามเย็น","สถานีบนดวงจันทร์","ร้านขนมสตรอว์เบอร์รี","บ้านต้นไม้เหนือเมฆ","ผู้พันเป็ดออกตรวจ","ป้อมช่างเป็ด"};
+        String[] colors={"#E034563F","#E0345B59","#E0785338","#E04D6640","#E04D5B65","#E038485A","#E0834B36","#E0496B53","#E071603C","#EE202945","#EE202945","#EE733E52","#EE733E52","#EE28382F","#EE28382F"};
         int scene=number(c,"scene",6);
+        v.setInt(R.id.clockPlate,"setBackgroundColor",Color.parseColor(colors[scene]));
         v.setInt(R.id.caption,"setBackgroundColor",Color.parseColor(colors[scene]));
         v.setTextViewText(R.id.caption,PETS[number(c,"pet",0)]+" · "+scenes[scene]);
         v.setOnClickPendingIntent(R.id.widget,PendingIntent.getActivity(c,0,new Intent(c,Home.class),PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT));
