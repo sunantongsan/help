@@ -1,5 +1,9 @@
 name: Android prototype
-on: [push, workflow_dispatch]
+on:
+  push:
+    branches: [main]
+    paths: ['app/**', 'scripts/**', '*.gradle', '.github/workflows/android.yml']
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
