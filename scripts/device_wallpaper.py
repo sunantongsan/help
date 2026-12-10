@@ -103,6 +103,7 @@ print('Confirmed active 3D wallpaper on launcher',flush=True)
 # Open the real themed home via the editor, then verify Android's HOME dispatch.
 adb('shell','am','force-stop',package)
 adb('shell','am','start','-W','-n',activity)
+find('เลือกธีมต่อ',True)
 find('เปิดธีมเกมเป็ดเป็ด',True)
 find('ใช้ธีมหน้าหลัก',True)
 find('กองบัญชาการเป็ด')
