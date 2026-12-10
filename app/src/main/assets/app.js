@@ -48,19 +48,52 @@ const clockTime=()=>new Date().toLocaleTimeString('th-TH',{hour:'2-digit',minute
 const dockKeys=['phone','clock','user'];
 const swatches=['#82492f','#244175','#944868','#49543a'];
 let collection=null, mode=load('mode','paint'), screenPreview=false;
+const identities=[
+ {name:'เรือนวันวาน',mark:'bus'}, {name:'สถานีอรุณ',mark:'orbit'},
+ {name:'สวนขนม',mark:'berry'}, {name:'กองบัญชาการเป็ด',mark:'duck'}
+];
+Object.assign(icons,{
+ bus:'M3 7q0-2 2-2h12v11H3z M17 9h3l2 4v3h-5 M6 8h3v3H6z M12 8h2v3h-2z M5 18a2 2 0 104 0 2 2 0 10-4 0 M16 18a2 2 0 104 0 2 2 0 10-4 0',
+ orbit:'M8 13a5 5 0 1010-2 5 5 0 10-10 2 M8 9c-9 6-7 11 4 7 10-4 14-11 5-8 M4 4v3 M2.5 5.5h3',
+ berry:'M12 8C1 4 4 16 10 21q2 2 4 0c6-5 9-17-2-13z M12 8l-4-4 4 1 2-3 1 4 4-1-4 4 M8 12h.1 M14 12h.1 M10 16h.1 M15 16h.1',
+ duck:'M3 13q5 2 8-1c-2-5 1-9 5-8q4 1 4 5l3 1-4 2c-1 6-5 9-10 8-4-1-6-3-6-7z M16 8h.2 M7 15q3 3 6 0'
+});
+let skin=load('interfaceSkin',familyOf(scene));
+if(!Number.isInteger(skin)||!identities[skin])skin=0;
+function sceneForSkin(i){
+ const selected=load('skinScene'+i,scene);
+ return collections[i].ids.includes(selected)?selected:collections[i].cover;
+}
+scene=sceneForSkin(skin);
+function syncSkin(){
+ document.body.dataset.skin=String(skin);
+ $('#identity-mark').innerHTML=icon(identities[skin].mark);
+ $('#identity-name').textContent=identities[skin].name;
+ if(house?.interfaceSkin)house.interfaceSkin(skin);
+}
+function selectSkin(i){
+ skin=i;scene=sceneForSkin(i);mode=load('skinMode'+i,'paint');
+ if(!hasWorld(scene))mode='paint';
+ save('interfaceSkin',i);collection=null;screenPreview=false;
+ if(house)house.chooseTheme(pet,scene,mode);
+ showPage('home');
+}
+function openCollection(i){
+ if(i!==skin)selectSkin(i);
+ collection=i;page='home';screenPreview=true;closeSheet();render();window.scrollTo(0,0);
+}
 function catalog(){
- return '<section class="catalog-head"><h1>'+esc(patch.heading||'เลือกธีมหน้าจอ')+'</h1><button class="voice-pill" id="talk" aria-label="เลือกธีมด้วยเสียง">'+icon('voice')+'</button></section><div class="collections">'+collections.map((f,i)=>({f,i})).sort((a,b)=>(a.f.position??a.i)-(b.f.position??b.i)).map(({f,i})=>
- '<button class="look family-'+i+'" data-family="'+i+'" style="'+(f.color?'--card:'+f.color+';--letter:'+f.ink:'')+'" aria-label="เปิดธีม'+esc(f.title)+' · '+esc(f.subtitle)+'"><div class="look-art"><img src="'+portrait(f.cover)+'" alt=""><div class="mini-time" aria-hidden="true">'+clockTime()+'</div><div class="mini-dock" aria-hidden="true">'+dockKeys.map(k=>'<i>'+icon(k)+'</i>').join('')+'</div></div><div class="look-caption"><strong>'+esc(f.title)+'</strong><small>'+esc(f.subtitle)+'</small><span aria-hidden="true">↗</span></div></button>').join('')+'</div>';
+ const day=new Date().toLocaleDateString('th-TH',{weekday:'long',day:'numeric',month:'long'});
+ const tabs=collections.map((f,i)=>({f,i})).sort((a,b)=>(a.f.position??a.i)-(b.f.position??b.i)).map(({f,i})=>
+ '<button data-family="'+i+'" aria-label="เปิดธีม'+esc(f.title)+' · '+esc(f.subtitle)+'" aria-pressed="'+(i===skin)+'">'+icon(identities[i].mark)+'<span>'+esc(f.title)+'</span></button>').join('');
+ return '<section class="skin-palette"><h2>'+esc(patch.heading||'เลือกธีมหน้าจอ')+'</h2><div class="skin-tabs">'+tabs+'</div></section>'+
+ '<section class="art-clock"><img src="'+portrait(scene)+'" alt="'+scenes[scene]+'"><div class="face"><strong class="live-time">'+clockTime()+'</strong><span>'+day+'</span></div><div class="art-caption">'+icon(identities[skin].mark)+'<b>'+scenes[scene]+'</b></div></section>'+
+ '<div class="home-actions"><button class="cta" id="apply-theme">'+icon('house')+' '+(mode==='3d'?'ตั้งวอลเปเปอร์ 3D':'ตั้งเป็นวอลเปเปอร์')+'</button><button class="secondary" id="choose-scene">'+icon('grid')+' เลือกฉาก</button></div>'+
+ '<div class="companion-actions"><button id="talk"><img src="'+art('pets',pet)+'" alt=""><span>คุยกับ'+pets[pet]+'</span>'+icon('voice')+'</button><button data-tool="7">'+icon('phone')+'<span>คนในบ้าน</span></button><button data-tool="6">'+icon('clock')+'<span>นัดหมาย</span></button></div>';
 }
-function openCollection(id){
- collection=id;const f=collections[id], saved=load('scene',6);
- scene=f.ids.includes(scene)?scene:f.ids.includes(saved)?saved:f.cover;
- mode=scene===saved&&hasWorld(scene)?load('mode','paint'):'paint';
- page='home';screenPreview=true;closeSheet();render();window.scrollTo(0,0);
-}
-if(location.hash==='#duck'){scene=13;collection=3;mode='paint';screenPreview=true}
+if(/^#skin-[0-3]$/.test(location.hash)){skin=Number(location.hash.slice(-1));scene=sceneForSkin(skin)}
 if(location.hash==='#paint')mode='paint';
-if(location.hash==='#3d'){scene=6;collection=0;mode='3d'}
+if(location.hash==='#3d'){skin=0;scene=6;collection=0;mode='3d'}
 function portrait(i){return art(i>=6?'portrait':'scenes',i)}
 function gallery(){
  return '<div class="theme-grid">'+collections[familyOf(scene)].ids.map(i=>'<button class="theme-tile" data-choice="scenes" data-id="'+i+'" aria-pressed="'+(i===scene)+'"><img src="'+portrait(i)+'" alt=""><span>'+scenes[i]+'</span>'+(hasWorld(i)?'<em>3D</em>':'')+'</button>').join('')+'</div>';
@@ -117,7 +150,7 @@ function render(){
  VillageView.stop();
  const root=$('#content');
  document.body.dataset.page=page;
- document.documentElement.style.setProperty('--forest',(page==='home'&&collection===null?'#3b3844':palettes[scene]||swatches[familyOf(scene)]));
+ syncSkin();
  if(page==='home'&&collection===null)root.innerHTML=catalog();
  if(page==='home'&&collection!==null)root.innerHTML='<div class="collection-title"><button data-page="home" aria-label="กลับไปเลือกธีม">‹</button><h1>'+esc(collections[collection].title)+'</h1></div>'+applyButton()+stage()+'<h2 class="variant-name">'+scenes[scene]+'</h2>'+'<div class="theme-actions"><button class="secondary" id="accessories">'+icon('grid')+' วิดเจ็ตและทางลัด</button><button class="secondary" id="edit-pet">'+icon('user')+' เปลี่ยนเพื่อน</button></div><div class="section"><h2>เลือกฉากของคุณ</h2><span class="sub">'+collections[collection].ids.length+' ฉาก</span></div>'+gallery();
  if(page==='dress')root.innerHTML='<div class="pagehead"><h1>เลือกเพื่อนประจำธีม</h1></div>'+choices('pets',pets,pet)+'<div class="section"><h2>'+scenes[scene]+' กับ'+pets[pet]+'</h2></div>'+applyButton()+stage()+'<button class="secondary" id="full-art">ดูภาพวาดเต็ม</button>';
@@ -156,8 +189,8 @@ function appointmentPanel(){
 }
 function command(t){const rules=[[/เบอร์ลูก|เบอร์ญาติ|หาลูก|คนในบ้าน|ลูกสาว|โทรหา/,7],[/เงิน|ยอด|ซิม|หัก/,0],[/โกง|เสี่ยง|หลอก/,2],[/ข้อความ|ไลน์เข้า|อ่าน/,1],[/บันทึกเบอร์|จำเบอร์|จำชื่อ/,3],[/นัด|เตือน/,6],[/กูเกิล|กูเกิ้ล|ถาม|ข่าว|มินิ/,5],[/เปิดแอป/,4]];
  const requested=[/ย้อนยุค|ธีมเก่า/,/อนาคต/,/การ์ตูน/,/เป็ดเป็ด|เกมเป็ด/].findIndex(r=>r.test(t));
- if(requested>=0)openCollection(requested);
- if(/ใช้ธีมนี้|ตั้ง(?:เป็น)?วอลเปเปอร์/.test(t)){if(page==='home'&&collection===null)openCollection(familyOf(scene));applyTheme();return}
+ if(requested>=0)selectSkin(requested);
+ if(/ตั้ง(?:เป็น)?วอลเปเปอร์/.test(t)){applyTheme();return}
  if(requested>=0)return;
  if(/แต่งบ้าน|เลือกเพื่อน|เลือกฉาก/.test(t)){showPage('dress');return}
  if(/เปิดไลน์|เปิดไลน|เปิดยูทู[บป]/.test(t)){openExternal(t.includes('ไล')?'line':'youtube');return}
@@ -173,19 +206,20 @@ window.notice=toast;
 window.nativeBack=()=>{if($('#sheet').open){closeSheet();return true}if(page!=='home'||collection!==null){showPage('home');return true}return false};
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.page)showPage(b.dataset.page);
- else if(b.dataset.family!==undefined)openCollection(Number(b.dataset.family));
+ else if(b.dataset.family!==undefined)selectSkin(Number(b.dataset.family));
+ else if(b.id==='choose-scene')openCollection(skin);
  else if(b.dataset.tool!==undefined)tool(Number(b.dataset.tool));
- else if(b.dataset.mode){mode=b.dataset.mode;render()}
+ else if(b.dataset.mode){mode=b.dataset.mode;save('skinMode'+skin,mode);render()}
  else if(b.id==='screen-preview'){screenPreview=!screenPreview;render()}
  else if(b.id==='apply-theme'){applyTheme()}
  else if(b.id==='accessories'){accessories()}
  else if(b.id==='edit-pet'){showPage('dress')}
- else if(b.dataset.choice){if(b.dataset.choice==='pets')pet=+b.dataset.id;else{scene=+b.dataset.id;if(!hasWorld(scene))mode='paint';window.scrollTo(0,0)}render()}
+ else if(b.dataset.choice){if(b.dataset.choice==='pets'){pet=+b.dataset.id;save('pet',pet)}else{scene=+b.dataset.id;if(!hasWorld(scene))mode='paint';save('skinScene'+skin,scene);save('skinMode'+skin,mode);window.scrollTo(0,0)}render()}
  else if(b.id==='full-art'){modal(scenes[scene]);const img=document.createElement('img');img.src=scene>=9?portrait(scene):art('scenes',scene);img.alt=scenes[scene];img.style.width='100%';$('#sheet-body').append(img)}
  else if(b.id==='talk'){talkPanel();if(house)listen('command')}
  else if(b.id==='close'){closeSheet();stopSound()}
  else if(b.id==='sound'){voiced=!voiced;save('voiced',voiced);stopSound();render();toast(voiced?'เปิดเสียงผู้ช่วยแล้ว':'ปิดเสียงผู้ช่วยแล้ว')}
 });
 $('#sheet').addEventListener('click',e=>{if(e.target===$('#sheet'))closeSheet()});
-setInterval(()=>{document.querySelectorAll('.mini-time,.sample-clock strong').forEach(e=>e.textContent=clockTime())},15000);
+setInterval(()=>{document.querySelectorAll('.live-time,.sample-clock strong').forEach(e=>e.textContent=clockTime())},15000);
 document.querySelectorAll('[data-icon]').forEach(x=>x.innerHTML=icon(x.dataset.icon));render();

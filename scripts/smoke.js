@@ -12,6 +12,10 @@ try {
     check(document.querySelectorAll('[data-family]').length===4,'Four theme collections');
     for(let family=1;family<=3;family++){
         click('[data-family="'+family+'"]');
+        check(document.body.dataset.skin===String(family)&&localStorage.getItem('interfaceSkin')===String(family),'Applied interface skin');
+        click('nav button[data-page="tools"]');
+        check(document.body.dataset.skin===String(family),'Assistant uses selected skin');
+        click('nav button[data-page="home"]');click('#choose-scene');
         check(document.querySelectorAll('[data-choice="scenes"]').length===2,'New collection scenes');
         check(!document.querySelector('#village'),'Painting preview');
         click('[data-mode="3d"]');
@@ -21,7 +25,7 @@ try {
         check(Number(localStorage.getItem('scene'))===8+family*2,'Save new theme');
         click('#close');click('nav button[data-page="home"]');
     }
-    click('[data-family="0"]');
+    click('[data-family="0"]');click('#choose-scene');
     check(document.querySelectorAll('[data-choice="scenes"]').length === 9, 'Scene gallery');
     click('[data-choice="scenes"][data-id="7"]');
     click('[data-mode="3d"]');
@@ -38,7 +42,7 @@ try {
     check(document.querySelector('#sheet').open && document.querySelector('#sheet-body img'), 'Full scene preview');
     click('#close');
     click('nav button[data-page="home"]');
-    click('[data-family="0"]');
+    click('[data-family="0"]');click('#choose-scene');
     click('[data-choice="scenes"][data-id="1"]');
     check(!document.querySelector('[data-mode="3d"]'), 'Painting-only scene');
     click('nav button[data-page="tools"]');

@@ -15,7 +15,7 @@ def find(label, tap=False, attempts=10):
         adb('shell','uiautomator','dump','--compressed','/sdcard/wall-flow.xml')
         raw = adb('shell','cat','/sdcard/wall-flow.xml')
         for node in ET.fromstring(raw).iter('node'):
-            values=[node.get('text',''),node.get('content-desc','')]
+            values=[node.get(k,'').strip() for k in ('text','content-desc')]
             if not any(v.casefold()==label.casefold() or v.startswith(label+' · ') for v in values):
                 continue
             x1,y1,x2,y2=map(int,re.findall(r'-?\d+',node.get('bounds','')))
@@ -39,7 +39,16 @@ def home_wall_ids():
 
 adb('shell','am','force-stop',package)
 adb('shell','am','start','-W','-n',activity)
+find('เปิดธีมอนาคต',True)
+find('สถานีอรุณ')
+adb('shell','am','force-stop',package)
+adb('shell','am','start','-W','-n',activity)
+find('สถานีอรุณ')
+find('ตัวช่วย',True)
+find('สถานีอรุณ')
+find('หน้าหลัก',True)
 find('เปิดธีมย้อนยุค',True)
+find('เรือนวันวาน')
 find('ตั้งเป็นวอลเปเปอร์',True)
 find('ยกเลิก',True)
 before=home_wall_ids()
@@ -54,7 +63,7 @@ photo('home-applied')
 print('Confirmed wallpaper ID changed on launcher',before[0],after[0],flush=True)
 
 adb('shell','am','start','-W','-n',activity)
-if find('เปิดธีมย้อนยุค',attempts=1):find('เปิดธีมย้อนยุค',True)
+if find('เลือกฉาก',attempts=1):find('เลือกฉาก',True)
 find('ฉาก 3D',True)
 find('ตั้งวอลเปเปอร์ 3D',True)
 find('Set wallpaper',True)

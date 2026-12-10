@@ -172,7 +172,20 @@ public class Home extends Activity {
             .setPositiveButton("ดูหน้าจอหลัก",(d,i)->launch(new Intent(Intent.ACTION_MAIN)
                 .addCategory(Intent.CATEGORY_HOME),"เปิดหน้าจอหลักไม่ได้")).show();
     }
+    private int lastSkin=-1;
     private class Bridge {
+        @JavascriptInterface public void interfaceSkin(int skin){
+            if(skin<0||skin>3)return;
+            runOnUiThread(()->{
+                if(lastSkin==skin||isDestroyed())return;
+                lastSkin=skin;
+                int[] colors={0xfff7efdc,0xff0c162c,0xfffff0e7,0xff192e28};
+                boolean light=skin==0||skin==2;
+                getWindow().getDecorView().setSystemUiVisibility(light?View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR|View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR:0);
+                getWindow().setStatusBarColor(colors[skin]);getWindow().setNavigationBarColor(colors[skin]);
+                ((View)web.getParent()).setBackgroundColor(colors[skin]);
+            });
+        }
         @JavascriptInterface public String themeContent(){return ThemeUpdates.config(Home.this);}
         @JavascriptInterface public String mesh(String key){
             try{return android.util.Base64.encodeToString(VillageAssets.mesh(Home.this,key),android.util.Base64.NO_WRAP);}
