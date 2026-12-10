@@ -1,0 +1,8 @@
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/kitRoot" android:layout_width="match_parent" android:layout_height="match_parent">
+    <ImageView android:id="@+id/kitPlate" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal">
+        <TextClock android:id="@+id/kitHours" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:gravity="center" android:fontFamily="sans-serif-condensed" android:textStyle="bold" android:textSize="20sp" android:format12Hour="HH" android:format24Hour="HH" />
+        <TextClock android:id="@+id/kitMinutes" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:gravity="center" android:fontFamily="sans-serif-condensed" android:textStyle="bold" android:textSize="20sp" android:format12Hour="mm" android:format24Hour="mm" />
+    </LinearLayout>
+</FrameLayout>

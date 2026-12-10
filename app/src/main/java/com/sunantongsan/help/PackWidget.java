@@ -20,11 +20,15 @@ public class PackWidget extends AppWidgetProvider {
     @Override public void onUpdate(Context ctx,AppWidgetManager manager,int[] ids){
         for(int k=0;k<PROVIDERS.length;k++)for(int kind=0;kind<2;kind++)if(PROVIDERS[k][kind]==getClass()){
             PackArt art=new PackArt(ctx,k);boolean calendar=kind==1;
-            RemoteViews v=new RemoteViews(ctx.getPackageName(),calendar?R.layout.kit_calendar:R.layout.kit_clock);
+            boolean split=!calendar && (k==1 || k==2);
+            int layout=calendar?R.layout.kit_calendar:split?R.layout.kit_clock_split:R.layout.kit_clock;
+            RemoteViews v=new RemoteViews(ctx.getPackageName(),layout);
             LocalDate date=LocalDate.now();
             if(calendar){v.setImageViewBitmap(R.id.kitCalendar,art.month(date));v.setContentDescription(R.id.kitCalendar,"ปฏิทิน "+date);}
             else{v.setImageViewBitmap(R.id.kitPlate,art.clockPlate());
-                v.setTextColor(R.id.kitTime,art.clockInk());}
+                if(split){
+                    v.setTextColor(R.id.kitHours,art.clockInk());v.setTextColor(R.id.kitMinutes,art.clockInk());
+                }else v.setTextColor(R.id.kitTime,art.clockInk());}
             Intent open=calendar?new Intent(Intent.ACTION_VIEW,ContentUris.withAppendedId(CalendarContract.CONTENT_URI.buildUpon().appendPath("time").build(),System.currentTimeMillis())):new Intent(AlarmClock.ACTION_SHOW_ALARMS);
             if(open.resolveActivity(ctx.getPackageManager())==null)open=new Intent(ctx,PackStudio.class).putExtra("pack",k);
             v.setOnClickPendingIntent(calendar?R.id.kitCalendar:R.id.kitRoot,PendingIntent.getActivity(ctx,120+k*2+kind,open,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE));

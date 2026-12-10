@@ -1,0 +1,87 @@
+<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>บ้านธีม · คอลเลกชัน</title><style>
+@font-face{font-family:Thai;src:url('/thai.ttf')}*{box-sizing:border-box}body{margin:0;background:#f7f3ed;color:#302722;font-family:Thai,"Noto Sans Thai",system-ui,sans-serif}button{font:inherit;color:inherit;cursor:pointer;border:0}button:focus-visible{outline:3px solid #be783f;outline-offset:2px}h1,h2,p{margin:0}main{max-width:680px;margin:0 auto}header{display:flex;align-items:center;justify-content:space-between;padding:16px 20px 4px}.brand{font-size:15px;font-weight:700;color:#70412f}.catalog{padding:0 17px 18px}.catalog h1{font-size:34px;font-weight:600;letter-spacing:-.07em;margin:5px 0 16px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px}.card{background:transparent;text-align:left;padding:0}.card .art{overflow:hidden;position:relative;background-color:#e8ded2;border-radius:15px;aspect-ratio:1/1.06;background-size:cover;background-position:50% 45%}.samples{display:flex;position:absolute;bottom:7%;left:7%;align-items:center;background:#fff5dfb8;border:1px solid #fffa;border-radius:13px;padding:3px 4px}.samples img{width:clamp(20px,6vw,34px);height:auto;display:block}.card small{display:block;opacity:.7;margin-top:6px;font-size:11px}.card strong{display:block;font-size:clamp(15px,4.1vw,22px);line-height:1.4}.legacy{background:transparent;text-decoration:underline;margin:20px 0 0;padding:8px 0}
+.topline{display:flex;justify-content:space-between;align-items:center}.nav{background:#fff4e6e8;border:1px solid #ffffffa6;color:#42281e;border-radius:50px;font-size:13px;padding:7px 14px}.detailhero{position:relative;height:clamp(205px,36svh,360px);background-size:cover;background-position:50% 48%;padding:16px}.body{padding:17px 6%}.body small{font-size:13px;color:#6c5c54}.body h1{font-size:clamp(29px,7.6vw,45px);letter-spacing:-.055em;line-height:1.4}.controls{display:flex;gap:10px;margin:15px 0}.primary,.plain{font-size:14px;padding:9px 16px;border-radius:22px}.primary{background:var(--ink,#433121);color:var(--cream,#fff5da)}.plain{background:#fffbf5;border:1px solid #d4c9bc}.tabs{display:flex;border-bottom:1px solid #d8ccc0;margin-top:12px;gap:15px}.tabs button{padding:10px 4px;background:transparent;font-size:14px}.tabs [aria-selected=true]{border-bottom:3px solid var(--ink);font-weight:bold}.widgetsMenu{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}.pieceBtn{background:#fffaf5;padding:9px;border-radius:15px;border:1px solid #e1d7cd;font-size:13px}.pieceBtn .mini{height:78px;margin-bottom:6px;display:grid;place-items:center}.clockArt{width:100%;height:100%;background-repeat:no-repeat;background-size:contain;background-position:center;display:grid;place-items:center}.digits{font:bold clamp(22px,6vw,41px)/1 Georgia,serif;color:var(--digits);white-space:nowrap;font-variant-numeric:tabular-nums}.pieceBtn .digits{font-size:19px}.calendar{background:var(--cream);color:var(--ink);border:1px solid var(--rim);border-radius:12px;text-align:center;box-shadow:0 3px 8px #21170822;padding:6px 12px}.calendar span,.calendar small{display:block;font-size:clamp(10px,2.6vw,14px);line-height:1.45;color:inherit}.calendar b{display:block;font:normal clamp(24px,8vw,48px)/1.12 Georgia,serif}.mini .calendar b{font-size:22px}.iconsMenu{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:16px 0}.iconBtn{background:transparent;padding:0;font-size:12px}.iconBtn img{width:100%;max-width:75px;display:block;margin:auto}.wallpick{margin-top:14px}.wallpick img{display:block;width:100%;height:170px;object-fit:cover;border-radius:14px;object-position:50% 46%;margin-bottom:8px}
+.home{position:relative;width:100%;height:100vh;height:100svh;min-height:440px;background-position:center;background-size:cover;isolation:isolate;overflow:hidden}.home .nav{min-height:36px}.home .topline{position:absolute;top:max(12px,env(safe-area-inset-top));left:5%;right:5%}.home .widgetbar{position:absolute;top:13%;left:5%;right:5%;height:20%;display:flex;align-items:center;justify-content:space-between}.widgetbar .clockArt{width:60%;height:100%}.widgetbar .calendar{min-width:25%;margin-right:1%}.home[data-k="0"] .clockArt{position:absolute;left:3%;width:55%;top:88%;height:62%;transform:rotate(10deg);background:none!important}.home[data-k="0"] .calendar{margin-left:auto}.home[data-k="1"] .calendar{border-radius:4px;border-left:3px solid #bad154}.home[data-k="2"] .calendar{border:3px solid #fff6df;border-radius:26px 18px 22px 11px}.home[data-k="3"] .calendar{border:3px double #b18a4d;transform:rotate(2deg)}.home[data-k="4"] .calendar{border-radius:3px 12px 4px 12px;border-top:3px solid #9b8059}.home[data-k="5"] .calendar{border-radius:5px 5px 14px 14px;box-shadow:inset 0 0 0 2px #fffaec,0 4px 7px #633f3438}.appRows{position:absolute;bottom:max(4%,env(safe-area-inset-bottom));left:5%;right:5%;display:grid;gap:clamp(12px,2.5vh,24px)}.icons,.dock{display:grid;grid-template-columns:repeat(4,1fr);gap:3%;text-align:center}.home .icons img,.home .dock img{width:min(100%,clamp(44px,17vw,80px));display:block;margin:auto}.home .icons span{display:table;margin:1px auto 0;font-size:clamp(11px,3.1vw,15px);line-height:1.5;color:white;text-shadow:0 1px 3px #000,0 1px 5px #2a1609}.home[data-k="5"] .icons span{color:#4d2632;text-shadow:0 1px 4px white,0 0 3px white}.dock{padding:6px 6px;border:1px solid var(--rim);border-radius:20px;background:var(--dock);box-shadow:0 3px 8px #29150622}.home .dock img{width:clamp(40px,13vw,64px)}.home[data-k="1"] .dock{border-radius:5px}.home[data-k="2"] .dock{border:2px solid #fcf0cd;border-radius:26px 20px 26px 22px}.home[data-k="4"] .dock{border-radius:7px}.chooser{padding:20px}.chooser h2{font-size:23px;margin:18px 0}.chooser .item{display:block;width:100%;text-align:left;background:#fffaf3;border-bottom:1px solid #dfd3c3;padding:15px;font-size:16px}.msg{color:#6d4839;font-size:13px;margin-top:12px}.home .digits{font-size:clamp(21px,7vw,52px)}@media(min-width:700px){.home{max-width:min(100%,54svh);margin:auto}.home .digits{font-size:4.4svh}.home .icons img{width:8svh}.home .dock img{width:7svh}.home .icons span{font-size:1.6svh}}@media(max-height:590px){.home .widgetbar{top:14%;height:22%}.appRows{gap:8px}.home .dock img{max-width:45px}}
+.monthSample{width:90%;max-width:125px;background:var(--cream);color:var(--ink);padding:5px 8px;border:1px solid var(--rim);border-radius:8px;text-align:left}.monthSample>strong{display:block;font-size:10px}.monthGrid{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font:8px/1.35 sans-serif}.monthGrid strong{background:var(--ink);color:var(--cream);border-radius:8px}
+.clockArt{position:relative;container-type:size}
+.flaps{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);display:grid;grid-template-columns:1fr 1fr;align-items:center;text-align:center;width:min(100cqw,122.92cqh);height:min(100cqh,81.36cqw)}
+.flaps .digits{font-family:Thai,system-ui,sans-serif;line-height:1;font-weight:bold}
+.clockArt[data-theme="2"] .flaps{width:min(73cqw,121.67cqh);top:56%}
+.home[data-k="0"] .calendar{border:3px double #99573d;border-radius:4px;background:repeating-linear-gradient(90deg,#ead3a6 0 1px,transparent 1px 8px),#f8e4b6}
+.home[data-k="1"] .calendar{background:linear-gradient(120deg,#e8eae1,#aebbb7);box-shadow:inset 0 -4px #6d7773,0 3px 8px #131f2950;border-radius:8px 2px}
+.home[data-k="2"] .calendar{background:#f6dcdd;outline:1px solid #936b80;outline-offset:-6px;transform:rotate(3deg)}
+.home[data-k="3"] .calendar{background:radial-gradient(circle at 7px 8px,#84602b 0 2px,transparent 3px),radial-gradient(circle at calc(100% - 7px) 8px,#84602b 0 2px,transparent 3px),repeating-linear-gradient(1deg,#efd0a0 0 2px,#f6ddae 3px 13px)}
+.home[data-k="4"] .calendar{background:repeating-linear-gradient(176deg,#ead3ab 0 8px,#e5c89e 9px 10px,#e8cca5 11px 12px);border:2px solid #78573c}
+.home[data-k="5"] .calendar:before,.home[data-k="5"] .calendar:after{content:"";position:absolute;top:-5px;width:3px;height:9px;background:linear-gradient(90deg,#977448,#ebd0a5);border-radius:3px}
+.home[data-k="5"] .calendar{position:relative}.home[data-k="5"] .calendar:before{left:22%}.home[data-k="5"] .calendar:after{right:22%}
+</style></head><body><main id="app"></main><script>
+const names=['อดีต','อนาคต','การ์ตูน','เป็ดเป็ด','วิว','ดอกไม้'];
+const titles=['โรงหนังริมน้ำ','สถานีจันทรา','ร้านขนมบนจันทร์เสี้ยว','ผู้พันออกเรือ','ขุนเขาไม้แกะ','กล้วยไม้ลายคราม'];
+const labels=['โทรศัพท์','แชต','กล้อง','เว็บ','รูปภาพ','เพลง','แผนที่','เกม','วิดีโอ','หนังสือ','จดหมาย','ร้านค้า'];
+const colors=[['#622e23','#fff0c9','#bf8f5e','#f5d59bce'],['#233438','#e3e8d9','#95aa79','#20343ad9'],['#4a345b','#fff0cd','#bd92b5','#84749ad6'],['#214654','#f8e6b0','#af8b58','#cfab77df'],['#304333','#ecd7b4','#937956','#b99b6fd6'],['#72283d','#f7e8db','#c0a17e','#ffede0d1']];
+const order=[0,1,3,4,5,2],rows=[2,4,5,3],dock=[0,1,10,6];
+const sources=Array.from({length:6},(_,k)=>'/pack/'+k+'.webp');
+const nativeMode=location.origin==='https://gallery.baantheme.invalid';
+const app=document.getElementById('app'),cache=new Map();
+function crop(img,x,y,w,h){const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,x,y,w,h,0,0,w,h);return c.toDataURL('image/png')}
+function loadPack(k){
+ if(!cache.has(k))cache.set(k,new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>{
+ const legacyDock=[[0,1,2,5],[0,1,2,5],[0,1,3,2],[0,1,4,5],[0,1,3,2],[0,1,3,2]];
+ const slots=rows.concat(legacyDock[k]);
+ const icons=labels.map((_,g)=>{const slot=slots.indexOf(g);
+  if(slot>=0)return crop(im,slot%4*128,1216+Math.floor(slot/4)*128,128,128);
+  return g<8?crop(im,64*g,1472,64,64):crop(im,320+(g-8)%2*96,1024+Math.floor((g-8)/2)*96,96,96)});
+ const clock=k===0?crop(im,68,322,177,102):k===1?crop(im,0,1024,236,192):crop(im,0,1024,320,192);
+ resolve({icons,clock,wall:crop(im,0,0,512,1024)})};im.onerror=()=>{cache.delete(k);reject(new Error('ภาพธีมโหลดไม่สำเร็จ'))};im.src=sources[k]}));return cache.get(k)
+}
+function at(){const a=location.hash.slice(1).split('/');return {page:['detail','home','choose'].includes(a[0])?a[0]:'catalog',k:/^[0-5]$/.test(a[1])?+a[1]:0,tab:['icon','wall'].includes(a[2])?a[2]:'widgets'}}
+function go(page,k,tab){location.hash=page==='catalog'?'catalog':[page,k,tab].filter(x=>x!==undefined).join('/')}
+function button(text,cb,cls='plain',aria){const b=document.createElement('button');b.className=cls;b.textContent=text;b.onclick=cb;if(aria)b.setAttribute('aria-label',aria);return b}
+function el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text)n.textContent=text;return n}
+function img(src){const n=document.createElement('img');n.src=src;n.alt='';return n}
+function apply(action,k,g){if(nativeMode){location.href='baantheme://apply/'+k+'/'+action+(g===undefined?'':'/'+g);return}
+ let m=document.querySelector('.msg');if(!m){m=el('p','msg');app.append(m)}m.textContent='หน้านี้ใช้ดูแบบ การเพิ่มของแต่งบนหน้าหลักทำได้ในแอป Android';m.scrollIntoView({block:'nearest'})}
+function widgets(a){const clock=el('div','clockArt');clock.dataset.theme=at().k;clock.style.backgroundImage='url('+a.clock+')';if([1,2].includes(at().k)){
+ const pair=el('div','flaps');pair.append(el('time','digits hour'),el('time','digits minute'));clock.append(pair)
+ }else clock.append(el('time','digits'));const date=el('div','calendar');date.innerHTML='<span></span><b></b><small></small>';return [clock,date]}
+function tick(){
+ const d=new Date(), pad=n=>String(n).padStart(2,'0'), days=['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'],months=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+ document.querySelectorAll('.digits').forEach(n=>n.textContent=n.classList.contains('hour')?pad(d.getHours()):n.classList.contains('minute')?pad(d.getMinutes()):pad(d.getHours())+':'+pad(d.getMinutes()));document.querySelectorAll('.calendar').forEach(n=>{n.children[0].textContent='วัน'+days[d.getDay()];n.children[1].textContent=d.getDate();n.children[2].textContent=months[d.getMonth()]})
+}
+let serial=0;
+async function render(){
+ const ticket=++serial,{page,k,tab}=at();const a=await loadPack(k),p=colors[k];if(ticket!==serial)return;
+ app.style.cssText='--ink:'+p[0]+';--cream:'+p[1]+';--rim:'+p[2]+';--dock:'+p[3]+';--digits:'+(k===4?p[1]:p[0]);
+ const frag=document.createDocumentFragment();
+ if(page==='catalog'){
+ const h=el('header');h.append(el('div','brand','บ้านธีม · แต่งหน้าจอ'));frag.append(h);
+ const sec=el('section','catalog');sec.append(el('h1','','คอลเลกชันธีม'));const grid=el('div','grid');
+ const assets=await Promise.all(order.map(loadPack));if(ticket!==serial)return;
+ order.forEach((i,j)=>{const pack=assets[j],card=button('',()=>go('detail',i),'card','เปิดชุด'+names[i]);
+ const art=el('div','art');art.style.backgroundImage='url('+pack.wall+')';const samples=el('div','samples');[2,4,5].forEach(g=>samples.append(img(pack.icons[g])));art.append(samples);card.append(art,el('small','',names[i]),el('strong','',titles[i]));grid.append(card)});sec.append(grid);if(nativeMode)sec.append(button('คลังภาพเดิมและตัวช่วย',()=>apply('legacy',k),'legacy'));frag.append(sec)
+ }else if(page==='home'){
+ const home=el('section','home');home.dataset.k=k;home.style.backgroundImage='url('+a.wall+')';home.setAttribute('aria-label','ตัวอย่างเต็มจอ '+titles[k]);const head=el('div','topline');head.append(button('‹ รายละเอียดชุด',()=>go('detail',k),'nav'),button('เลือกของแต่ง',()=>go('choose',k),'nav'));home.append(head);
+ const top=el('div','widgetbar');top.append(...widgets(a));home.append(top);const list=el('div','appRows');[rows,dock].forEach((group,index)=>{const strip=el('div',index?'dock':'icons');group.forEach(g=>{const item=el('div');item.append(img(a.icons[g]));item.setAttribute('aria-label',labels[g]);if(!index)item.append(el('span','',labels[g]));strip.append(item)});list.append(strip)});home.append(list);frag.append(home)
+ }else if(page==='choose'){
+ const s=el('section','chooser');s.append(button('‹ รายละเอียดชุด',()=>go('detail',k),'nav'),el('h2','','แต่งหน้าจอด้วยชุด'+names[k]));
+ [['ตั้งวอลเปเปอร์','wall'],['เพิ่มนาฬิกา','clock'],['เพิ่มปฏิทิน','calendar'],['เลือกไอคอนแอป','icon']].forEach(([l,x])=>s.append(button(l,()=>x==='icon'?go('detail',k,'icon'):apply(x,k),'item')));frag.append(s)
+ }else{
+ const hero=el('div','detailhero');hero.style.backgroundImage='url('+a.wall+')';hero.append(button('‹ คอลเลกชัน',()=>go('catalog'),'nav'));frag.append(hero);
+ const body=el('section','body');body.append(el('small','',names[k]),el('h1','',titles[k]));const controls=el('div','controls');controls.append(button('ดูตัวอย่างเต็มจอ',()=>go('home',k),'primary'),button('เลือกของแต่ง',()=>go('choose',k)));body.append(controls);
+ const tabs=el('div','tabs');[['widgets','วิดเจ็ต'],['icon','ไอคอน'],['wall','พื้นหลัง']].forEach(([key,text])=>{const b=button(text,()=>go('detail',k,key));b.setAttribute('aria-selected',key===tab);tabs.append(b)});body.append(tabs);
+ if(tab==='widgets'){const menu=el('div','widgetsMenu');widgets(a).forEach((w,i)=>{const name=i?'เพิ่มปฏิทิน':'เพิ่มนาฬิกา',b=button('',()=>apply(i?'calendar':'clock',k),'pieceBtn',name);const mini=el('div','mini');
+ if(i){const d=new Date(),title=el('strong','',new Intl.DateTimeFormat('th',{month:'long'}).format(d)+' '+d.getFullYear());
+ const grid=el('div','monthGrid');['อา','จ','อ','พ','พฤ','ศ','ส'].forEach(x=>grid.append(el('b','',x)));
+ for(let n=0;n<new Date(d.getFullYear(),d.getMonth(),1).getDay();n++)grid.append(el('i'));
+ for(let n=1;n<=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();n++)grid.append(el(n===d.getDate()?'strong':'span','',String(n)));
+ const month=el('div','monthSample');month.append(title,grid);mini.append(month)}else mini.append(w);b.append(mini,el('span','',name));menu.append(b)});body.append(menu)}
+ if(tab==='icon'){const menu=el('div','iconsMenu');labels.forEach((l,g)=>{const b=button('',()=>apply('shortcut',k,g),'iconBtn','เลือกไอคอน'+l);b.append(img(a.icons[g]),el('span','',l));menu.append(b)});body.append(menu)}
+ if(tab==='wall'){const s=el('div','wallpick');s.append(img(a.wall),button('ตั้งวอลเปเปอร์ชุดนี้',()=>apply('wall',k),'primary'));body.append(s)}
+ frag.append(body)
+ }
+ app.replaceChildren(frag);document.title=(page==='catalog'?'คอลเลกชันธีม':titles[k])+' · บ้านธีม';tick();window.scrollTo(0,0)
+}
+function refresh(){render().catch(()=>{app.replaceChildren(button('โหลดภาพธีมอีกครั้ง',refresh))})}
+function refreshArtwork(){cache.clear();refresh()}
+addEventListener('hashchange',refresh);setInterval(tick,15000);refresh()
+</script></body></html>
