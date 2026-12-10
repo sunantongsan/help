@@ -62,7 +62,8 @@ public final class VillageWallpaper extends WallpaperService {
         }
         private void loadMeshes() throws IOException{
             Context c=VillageWallpaper.this;
-            int scene=HouseWidget.number(c,"worldScene",6),pet=HouseWidget.number(c,"pet",0);
+            int scene=HouseWidget.number(c,"worldScene",6),pet=HouseWidget.number(c,"worldPet",0);
+            if(isPreview()){scene=HouseWidget.number(c,"previewScene",scene);pet=HouseWidget.number(c,"previewPet",pet);}
             if(scene==lastScene&&pet==lastPet&&data!=null)return;
             byte[] world=VillageAssets.mesh(c,"world"+scene),animal=VillageAssets.mesh(c,"pet"+pet);
             data=ByteBuffer.allocateDirect(world.length+animal.length).order(ByteOrder.nativeOrder());

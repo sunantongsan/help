@@ -25,7 +25,7 @@ public class Home extends Activity {
     private TextToSpeech speech;
     private boolean thaiReady, pageReady;
     private String voiceMode="command";
-    private static final int PICK=1, VOICE=2, ALERTS=3;
+    private static final int PICK=1, VOICE=2, ALERTS=3, LIVE_WALL=4;
     private final Locale thai=new Locale("th","TH");
     private String pendingNotice;
 
@@ -103,6 +103,75 @@ public class Home extends Activity {
     @Override public void onSaveInstanceState(Bundle b){super.onSaveInstanceState(b);b.putString("voiceMode",voiceMode);}
     @Override public void onBackPressed(){web.evaluateJavascript("window.nativeBack && window.nativeBack()",v->{if(!"true".equals(v))finish();});}
     @Override public void onDestroy(){if(speech!=null){speech.stop();speech.shutdown();}web.removeJavascriptInterface("House");web.destroy();super.onDestroy();}
+    private boolean settingPicture;
+    private void saveWidgetChoice(int scene,int pet){
+        getSharedPreferences("house",0).edit().putInt("scene",scene).putInt("pet",pet).apply();
+        HouseWidget.refresh(this);
+    }
+    private void selectWallpaper(int scene,int pet,String kind){
+        if(settingPicture)return;
+        WallpaperManager manager=WallpaperManager.getInstance(this);
+        if(!manager.isWallpaperSupported()||!manager.isSetWallpaperAllowed()){
+            new AlertDialog.Builder(this).setMessage("การตั้งค่าของเครื่องนี้จำกัดการเปลี่ยนวอลเปเปอร์")
+                .setPositiveButton("ตกลง",null).show();return;
+        }
+        if("paint".equals(kind)){chooseDestination(scene,pet);return;}
+        boolean world="3d".equals(kind);
+        if(!world&&!"panorama".equals(kind))return;
+        SharedPreferences p=getSharedPreferences("house",0);
+        p.edit().putInt("previewScene",scene).putInt("previewPet",pet).putString("previewKind",kind).apply();
+        ComponentName service=new ComponentName(this,world?VillageWallpaper.class:HouseWallpaper.class);
+        Intent picker=new Intent(WallpaperManager.ACTION_CHANGE_LIVE_WALLPAPER)
+            .putExtra(WallpaperManager.EXTRA_LIVE_WALLPAPER_COMPONENT,service);
+        try{startActivityForResult(picker,LIVE_WALL);}
+        catch(ActivityNotFoundException|SecurityException e){
+            clearPreview();
+            new AlertDialog.Builder(this).setMessage("เครื่องนี้เปิดหน้าตั้งภาพเคลื่อนไหวไม่ได้ ต้องการใช้ภาพนิ่งของฉากนี้ไหม")
+                .setNegativeButton("ยกเลิก",null).setPositiveButton("เลือกภาพนิ่ง",(d,w)->chooseDestination(scene,pet)).show();
+        }
+    }
+    private void clearPreview(){
+        getSharedPreferences("house",0).edit().remove("previewScene").remove("previewPet").remove("previewKind").apply();
+    }
+    private final String[] destinations={"หน้าจอหลัก","หน้าจอล็อก","ทั้งสองหน้าจอ"};
+    private void chooseDestination(int scene,int pet){
+        new AlertDialog.Builder(this).setTitle("ตั้งวอลเปเปอร์ที่ไหน")
+            .setItems(destinations,(d,i)->setPicture(scene,pet,i)).setNegativeButton("ยกเลิก",null).show();
+    }
+    private void setPicture(int scene,int pet,int destination){
+        if(settingPicture)return;
+        settingPicture=true;
+        int[] targets={WallpaperManager.FLAG_SYSTEM,WallpaperManager.FLAG_LOCK,
+            WallpaperManager.FLAG_SYSTEM|WallpaperManager.FLAG_LOCK};
+        android.util.DisplayMetrics metrics=getResources().getDisplayMetrics();
+        float scale=Math.min(1f,2048f/Math.max(metrics.widthPixels,metrics.heightPixels));
+        int w=Math.max(1,Math.round(metrics.widthPixels*scale)),h=Math.max(1,Math.round(metrics.heightPixels*scale));
+        new Thread(()->{
+            try{
+                Bitmap bitmap=HouseWidget.paint(this,w,h,scene,pet);
+                int id;
+                try{id=WallpaperManager.getInstance(this).setBitmap(bitmap,null,true,targets[destination]);}
+                finally{bitmap.recycle();}
+                if(id<=0)throw new java.io.IOException("Wallpaper not accepted");
+                runOnUiThread(()->{
+                    settingPicture=false;
+                    saveWidgetChoice(scene,pet);
+                    if(!isFinishing()&&!isDestroyed())wallpaperDone(scene,pet,"paint","ตั้งวอลเปเปอร์"+destinations[destination]+"แล้ว");
+                });
+            }catch(Exception e){
+                android.util.Log.w("BaanWallpaper","Setting picture failed",e);
+                runOnUiThread(()->{settingPicture=false;if(!isFinishing()&&!isDestroyed())
+                    new AlertDialog.Builder(this).setMessage("เครื่องตั้งภาพบน"+destinations[destination]+"ไม่สำเร็จ")
+                    .setNegativeButton("ปิด",null).setPositiveButton("เลือกหน้าจออีกครั้ง",(d,i)->chooseDestination(scene,pet)).show();});
+            }
+        },"apply-wallpaper").start();
+    }
+    private void wallpaperDone(int scene,int pet,String kind,String message){
+        js("window.wallpaperApplied("+scene+","+pet+","+JSONObject.quote(kind)+")");
+        new AlertDialog.Builder(this).setMessage(message).setNegativeButton("เลือกธีมต่อ",null)
+            .setPositiveButton("ดูหน้าจอหลัก",(d,i)->launch(new Intent(Intent.ACTION_MAIN)
+                .addCategory(Intent.CATEGORY_HOME),"เปิดหน้าจอหลักไม่ได้")).show();
+    }
     private class Bridge {
         @JavascriptInterface public String themeContent(){return ThemeUpdates.config(Home.this);}
         @JavascriptInterface public String mesh(String key){
@@ -112,15 +181,12 @@ public class Home extends Activity {
         @JavascriptInterface public String shader(String ext){
             try{return VillageAssets.shader(Home.this,ext);}catch(java.io.IOException e){return "";}
         }
-        @JavascriptInterface public void wall3d(){runOnUiThread(()->launch(
-            new Intent(WallpaperManager.ACTION_CHANGE_LIVE_WALLPAPER).putExtra(WallpaperManager.EXTRA_LIVE_WALLPAPER_COMPONENT,new ComponentName(Home.this,VillageWallpaper.class)),
-            "เครื่องนี้เปิดวอลเปเปอร์ 3D ไม่ได้"));}
+        @JavascriptInterface public void setSelectedWallpaper(int scene,int pet,String kind){
+            if(scene<0||scene>=15||pet<0||pet>=6)return;
+            runOnUiThread(()->selectWallpaper(scene,pet,kind));
+        }
         @JavascriptInterface public void chooseTheme(int pet,int scene,String mode){
-            if(pet<0||pet>=6||scene<0||scene>=15)return;
-            SharedPreferences.Editor edit=getSharedPreferences("house",0).edit().putInt("pet",pet).putInt("scene",scene);
-            if((scene>=6&&scene<=9||scene==11||scene==13)&&"3d".equals(mode))edit.putInt("worldScene",scene);
-            edit.apply();
-            HouseWidget.refresh(Home.this);
+            if(scene>=0&&scene<15&&pet>=0&&pet<6)saveWidgetChoice(scene,pet);
         }
         @JavascriptInterface public void say(String t){runOnUiThread(()->{
             if(thaiReady&&t.length()<=1000)speech.speak(t,TextToSpeech.QUEUE_FLUSH,null,"house");
@@ -134,17 +200,6 @@ public class Home extends Activity {
                 .putExtra(RecognizerIntent.EXTRA_LANGUAGE,"th-TH").putExtra(RecognizerIntent.EXTRA_PROMPT,"น้องกำลังฟังค่ะ");
             try{startActivityForResult(i,VOICE);}catch(ActivityNotFoundException e){notice("เครื่องนี้ยังไม่มีบริการฟังเสียง เลือกประโยคตัวอย่างได้");}
         });}
-        @JavascriptInterface public void liveWallpaper(){runOnUiThread(()->launch(
-            new Intent(WallpaperManager.ACTION_CHANGE_LIVE_WALLPAPER).putExtra(WallpaperManager.EXTRA_LIVE_WALLPAPER_COMPONENT,new ComponentName(Home.this,HouseWallpaper.class)),
-            "เครื่องนี้เปิดวอลเปเปอร์เคลื่อนไหวไม่ได้ เลือกภาพนิ่งได้ค่ะ"));}
-        @JavascriptInterface public void wallpaper(){runOnUiThread(()->new AlertDialog.Builder(Home.this)
-            .setTitle("ใช้ภาพนี้เป็นวอลเปเปอร์หน้าหลัก?").setNegativeButton("ไว้ก่อน",null)
-            .setPositiveButton("ตั้งวอลเปเปอร์",(d,w)->new Thread(()->{
-                try{Bitmap image=HouseWidget.paint(Home.this,1080,1600);
-                    try{WallpaperManager.getInstance(Home.this).setBitmap(image,null,true,WallpaperManager.FLAG_SYSTEM);}finally{image.recycle();}
-                    runOnUiThread(()->notice("ตั้งวอลเปเปอร์แล้ว"));
-                }catch(Exception e){runOnUiThread(()->notice("เครื่องนี้ตั้งวอลเปเปอร์ไม่ได้"));}
-            }).start()).show());}
         @JavascriptInterface public void widget(){runOnUiThread(()->{
             AppWidgetManager m=AppWidgetManager.getInstance(Home.this);
             if(!m.isRequestPinAppWidgetSupported()||!m.requestPinAppWidget(new ComponentName(Home.this,HouseWidget.class),null,null))
@@ -184,7 +239,20 @@ public class Home extends Activity {
         if(code==ALERTS&&(grants.length==0||grants[0]!=PackageManager.PERMISSION_GRANTED))notice("เก็บนัดแล้ว แต่เครื่องยังไม่ได้อนุญาตให้แจ้งเตือน");
     }
     @Override public void onActivityResult(int code,int result,Intent data){
-        super.onActivityResult(code,result,data);if(result!=RESULT_OK||data==null)return;
+        super.onActivityResult(code,result,data);
+        if(code==LIVE_WALL){
+            SharedPreferences p=getSharedPreferences("house",0);
+            int scene=p.getInt("previewScene",-1),pet=p.getInt("previewPet",0);
+            String kind=p.getString("previewKind","");
+            if(result==RESULT_OK&&scene>=0){
+                boolean world="3d".equals(kind);
+                p.edit().putInt(world?"worldScene":"panScene",scene).putInt(world?"worldPet":"panPet",pet).apply();
+                saveWidgetChoice(scene,pet);
+                wallpaperDone(scene,pet,kind,"ตั้งวอลเปเปอร์เคลื่อนไหวแล้ว");
+            }
+            clearPreview();return;
+        }
+        if(result!=RESULT_OK||data==null)return;
         if(code==VOICE){
             ArrayList<String> list=data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
             if(list!=null&&!list.isEmpty())js("window.heard("+JSONObject.quote(voiceMode)+","+JSONObject.quote(list.get(0))+")");

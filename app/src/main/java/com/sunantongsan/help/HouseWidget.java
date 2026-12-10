@@ -20,8 +20,10 @@ public class HouseWidget extends AppWidgetProvider {
         try(InputStream stream=c.getAssets().open("art/"+name+i+".webp")){return BitmapFactory.decodeStream(stream);}
     }
     static Bitmap paint(Context c,int w,int h) throws IOException {
-        int scene=number(c,"scene",6);
-        Bitmap bg=asset(c,scene>=9||(h>w&&scene>=6)?"portrait":"scenes",scene),pet=asset(c,"pets",number(c,"pet",0));
+        return paint(c,w,h,number(c,"scene",6),number(c,"pet",0));
+    }
+    static Bitmap paint(Context c,int w,int h,int scene,int friend) throws IOException {
+        Bitmap bg=asset(c,scene>=9||(h>w&&scene>=6)?"portrait":"scenes",scene),pet=asset(c,"pets",friend);
         Bitmap result=Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888);
         Canvas canvas=new Canvas(result); Paint brush=new Paint(Paint.ANTI_ALIAS_FLAG|Paint.FILTER_BITMAP_FLAG);
         float ratio=Math.max(w/(float)bg.getWidth(),h/(float)bg.getHeight());
