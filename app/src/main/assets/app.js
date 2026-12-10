@@ -98,7 +98,7 @@ function render(){
  if(page==='dress')root.innerHTML='<div class="pagehead"><h1>เลือกเพื่อนประจำธีม</h1></div>'+choices('pets',pets,pet)+'<div class="section"><h2>'+scenes[scene]+' กับ'+pets[pet]+'</h2></div>'+stage()+'<button class="cta" id="apply-theme">ใช้ธีมนี้</button><button class="secondary" id="full-art">ดูภาพวาดเต็ม</button>';
  if(page==='tools')root.innerHTML='<div class="pagehead"><h1>ตัวช่วยประจำบ้าน</h1></div><button class="talk" id="talk"><span class="ico">'+icon('voice')+'</span><strong>คุยกับ'+pets[pet]+'</strong></button><div class="items">'+toolsList.map((_,i)=>row(i)).join('')+'</div>';
  startWorld();
- document.querySelectorAll('[data-page]').forEach(b=>{if(b.dataset.page===page)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+ document.querySelectorAll('nav button[data-page]').forEach(b=>{if(b.dataset.page===page)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
  $('#sound').innerHTML=icon(voiced?'volume':'mute');$('#sound').setAttribute('aria-pressed',voiced);
 }
 function showPage(p){if(!['home','dress','tools'].includes(p))return;closeSheet();page=p;if(p==='home')collection=null;render();window.scrollTo(0,0)}

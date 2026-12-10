@@ -19,7 +19,7 @@ try {
         click('[data-choice="scenes"]:last-child');
         click('#apply-theme');
         check(Number(localStorage.getItem('scene'))===8+family*2,'Save new theme');
-        click('#close');click('[data-page="home"]');
+        click('#close');click('nav button[data-page="home"]');
     }
     click('[data-family="0"]');
     check(document.querySelectorAll('[data-choice="scenes"]').length === 9, 'Scene gallery');
@@ -37,11 +37,11 @@ try {
     click('#full-art');
     check(document.querySelector('#sheet').open && document.querySelector('#sheet-body img'), 'Full scene preview');
     click('#close');
-    click('[data-page="home"]');
+    click('nav button[data-page="home"]');
     click('[data-family="0"]');
     click('[data-choice="scenes"][data-id="1"]');
     check(!document.querySelector('[data-mode="3d"]'), 'Painting-only scene');
-    click('[data-page="tools"]');
+    click('nav button[data-page="tools"]');
     for (let i=0;i<8;i++) {
         click('[data-tool="'+i+'"]');
         check(document.querySelector('#sheet').open, 'Missing tool '+i);
