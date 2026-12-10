@@ -65,6 +65,7 @@ function sceneForSkin(i){
  return collections[i].ids.includes(selected)?selected:collections[i].cover;
 }
 scene=sceneForSkin(skin);
+mode=hasWorld(scene)?load('skinMode'+skin,scene===load('scene',6)?mode:'paint'):'paint';
 function syncSkin(){
  document.body.dataset.skin=String(skin);
  $('#identity-mark').innerHTML=icon(identities[skin].mark);

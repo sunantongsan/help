@@ -22,6 +22,8 @@ import java.util.Locale;
 
 public class Home extends Activity {
     private WebView web;
+    private static java.lang.ref.WeakReference<Home> foreground=new java.lang.ref.WeakReference<>(null);
+    private AlertDialog wallpaperReceipt;
     private TextToSpeech speech;
     private boolean thaiReady, pageReady;
     private String voiceMode="command";
@@ -64,6 +66,7 @@ public class Home extends Activity {
                 if(!"file:///android_asset/index.html".equals(url))return;
                 pageReady=true;
                 handleShortcut();
+                showWallpaperReceipt();
                 if(pendingNotice!=null){notice(pendingNotice);pendingNotice=null;}
             }
         });
@@ -89,6 +92,8 @@ public class Home extends Activity {
         else if("family".equals(key))js("showPage('tools');tool(7)");
     }
     @Override public void onResume(){super.onResume();
+        foreground=new java.lang.ref.WeakReference<>(this);
+        if(pageReady)showWallpaperReceipt();
         final Context app=getApplicationContext();
         ThemeUpdates.check(app,()->{
             HouseWidget.refresh(app);
@@ -100,6 +105,7 @@ public class Home extends Activity {
             if(getPackageManager().getLaunchIntentForPackage("com.google.android.apps.bard")!=null)launchApp("gemini");
         }
     }
+    @Override public void onPause(){if(foreground.get()==this)foreground.clear();super.onPause();}
     @Override public void onSaveInstanceState(Bundle b){super.onSaveInstanceState(b);b.putString("voiceMode",voiceMode);}
     @Override public void onBackPressed(){web.evaluateJavascript("window.nativeBack && window.nativeBack()",v->{if(!"true".equals(v))finish();});}
     @Override public void onDestroy(){if(speech!=null){speech.stop();speech.shutdown();}web.removeJavascriptInterface("House");web.destroy();super.onDestroy();}
@@ -156,7 +162,7 @@ public class Home extends Activity {
                 runOnUiThread(()->{
                     settingPicture=false;
                     saveWidgetChoice(scene,pet);
-                    if(!isFinishing()&&!isDestroyed())wallpaperDone(scene,pet,"paint","ตั้งวอลเปเปอร์"+destinations[destination]+"แล้ว");
+                    wallpaperDone(scene,pet,"paint","ตั้งวอลเปเปอร์"+destinations[destination]+"แล้ว");
                 });
             }catch(Exception e){
                 android.util.Log.w("BaanWallpaper","Setting picture failed",e);
@@ -167,10 +173,25 @@ public class Home extends Activity {
         },"apply-wallpaper").start();
     }
     private void wallpaperDone(int scene,int pet,String kind,String message){
-        js("window.wallpaperApplied("+scene+","+pet+","+JSONObject.quote(kind)+")");
-        new AlertDialog.Builder(this).setMessage(message).setNegativeButton("เลือกธีมต่อ",null)
-            .setPositiveButton("ดูหน้าจอหลัก",(d,i)->launch(new Intent(Intent.ACTION_MAIN)
-                .addCategory(Intent.CATEGORY_HOME),"เปิดหน้าจอหลักไม่ได้")).show();
+        getSharedPreferences("wall-receipt",0).edit().putInt("scene",scene).putInt("pet",pet)
+            .putString("kind",kind).putString("message",message).apply();
+        Home active=foreground.get();
+        if(active!=null)active.showWallpaperReceipt();
+    }
+    private void showWallpaperReceipt(){
+        if(!pageReady||foreground.get()!=this||isFinishing()||isDestroyed()||
+            (wallpaperReceipt!=null&&wallpaperReceipt.isShowing()))return;
+        SharedPreferences p=getSharedPreferences("wall-receipt",0);
+        String message=p.getString("message",null);
+        if(message==null)return;
+        js("window.wallpaperApplied("+p.getInt("scene",6)+","+p.getInt("pet",0)+","+JSONObject.quote(p.getString("kind","paint"))+")");
+        wallpaperReceipt=new AlertDialog.Builder(this).setMessage(message)
+            .setNegativeButton("เลือกธีมต่อ",(d,i)->p.edit().clear().apply())
+            .setPositiveButton("ดูหน้าจอหลัก",(d,i)->{
+                p.edit().clear().apply();
+                launch(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME),"เปิดหน้าจอหลักไม่ได้");
+            }).setOnCancelListener(d->p.edit().clear().apply()).create();
+        wallpaperReceipt.show();
     }
     private int lastSkin=-1;
     private class Bridge {

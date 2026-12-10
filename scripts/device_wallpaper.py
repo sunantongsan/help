@@ -30,6 +30,9 @@ def find(label, tap=False, attempts=10):
             return True
         time.sleep(.6)
     if attempts>2:
+        photo('failure')
+        print(adb('shell','dumpsys','wallpaper')[:2000])
+        print(adb('logcat','-d','-s','BaanWallpaper:V','AndroidRuntime:E')[-3000:])
         print(raw[-15000:],flush=True)
         raise AssertionError('Missing visible control '+label)
     return False
