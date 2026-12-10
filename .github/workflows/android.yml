@@ -75,8 +75,13 @@ jobs:
           script: |
             adb install apk/app-debug.apk
             adb shell am start -W -n com.sunantongsan.themestudio/com.sunantongsan.help.Home
-            sleep 3
+            for attempt in $(seq 1 14); do adb shell uiautomator dump --compressed /sdcard/home-ui.xml >/dev/null 2>&1 || true; adb shell cat /sdcard/home-ui.xml > /tmp/home-ui.xml; grep -q 'เกมเป็ดเป็ด' /tmp/home-ui.xml && break; sleep 2; done
+            adb logcat -d -s chromium:I AndroidRuntime:E | tail -60
+            grep -q 'เกมเป็ดเป็ด' /tmp/home-ui.xml && grep -q 'อนาคต' /tmp/home-ui.xml && grep -q 'การ์ตูน' /tmp/home-ui.xml && grep -q 'ย้อนยุค' /tmp/home-ui.xml
             adb exec-out screencap -p > native-gallery.png
+            adb shell am start -W -n com.sunantongsan.themestudio/com.sunantongsan.help.Home --es themeAction appointments
+            for attempt in $(seq 1 8); do adb shell uiautomator dump --compressed /sdcard/shortcut-ui.xml >/dev/null 2>&1 || true; adb shell cat /sdcard/shortcut-ui.xml > /tmp/shortcut-ui.xml; grep -q 'บันทึกนัด' /tmp/shortcut-ui.xml && break; sleep 1; done
+            grep -q 'บันทึกนัด' /tmp/shortcut-ui.xml
             adb shell am start -W -a android.service.wallpaper.CHANGE_LIVE_WALLPAPER --ecn android.service.wallpaper.extra.LIVE_WALLPAPER_COMPONENT com.sunantongsan.themestudio/com.sunantongsan.help.VillageWallpaper
             sleep 3
             adb shell dumpsys activity services com.sunantongsan.themestudio | grep VillageWallpaper
