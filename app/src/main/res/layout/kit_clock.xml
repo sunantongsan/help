@@ -1,8 +1,4 @@
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/kitRoot" android:layout_width="match_parent" android:layout_height="match_parent">
-    <ImageView android:id="@+id/kitPlate" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY"/>
-    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:gravity="center_vertical" android:paddingLeft="12dp">
-        <TextView android:id="@+id/kitName" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="12sp" android:textStyle="bold"/>
-        <TextClock android:id="@+id/kitTime" android:layout_width="wrap_content" android:layout_height="wrap_content" android:format12Hour="HH:mm" android:format24Hour="HH:mm" android:textSize="32sp" android:includeFontPadding="false" android:textStyle="bold"/>
-        <TextClock android:id="@+id/kitDate" android:layout_width="wrap_content" android:layout_height="wrap_content" android:format12Hour="EEE d MMM" android:format24Hour="EEE d MMM" android:textSize="13sp"/>
-    </LinearLayout>
+    <ImageView android:id="@+id/kitPlate" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter"/>
+    <TextClock android:id="@+id/kitTime" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:format12Hour="HH:mm" android:format24Hour="HH:mm" android:fontFamily="sans-serif-condensed" android:textStyle="bold" android:includeFontPadding="false" android:textSize="20sp"/>
 </FrameLayout>

@@ -10,13 +10,9 @@
         <package android:name="jp.naver.line.android"/><package android:name="com.google.android.youtube"/>
         <package android:name="com.google.android.apps.bard"/><package android:name="com.google.android.googlequicksearchbox"/>
     </queries>
-    <application android:label="บ้านธีม แกลเลอรี" android:icon="@drawable/studio_mark" android:theme="@android:style/Theme.Material.Light.NoActionBar" android:allowBackup="false">
+    <application android:label="บ้านธีม แต่งหน้าจอ" android:icon="@drawable/studio_mark" android:theme="@android:style/Theme.Material.Light.NoActionBar" android:allowBackup="false">
         <activity android:name=".PackStudio" android:exported="true">
             <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
-        </activity>
-        <activity android:name=".ThemeHome$Preview" android:exported="false"/>
-        <activity android:name=".ThemeHome" android:exported="true" android:launchMode="singleTask" android:excludeFromRecents="true" android:label="บ้านธีม">
-            <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.HOME"/><category android:name="android.intent.category.DEFAULT"/></intent-filter>
         </activity>
         <activity android:name=".Home" android:exported="true"/>
         <receiver android:name=".PackWidget$Clock0" android:label="นาฬิกา · อดีต" android:exported="false">

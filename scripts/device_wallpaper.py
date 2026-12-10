@@ -5,7 +5,7 @@ import time
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-package = 'com.sunantongsan.themestudio.homes'
+package = 'com.sunantongsan.themestudio.decor'
 activity = package + '/com.sunantongsan.help.Home'
 def adb(*args):
     return subprocess.check_output(['adb', *args], text=True).strip()
@@ -63,23 +63,22 @@ def wait_for_pin():
     raise AssertionError(ET.tostring(tree,encoding='unicode'))
 
 homes=adb('shell','cmd','package','query-activities','--components','-a','android.intent.action.MAIN','-c','android.intent.category.HOME')
-assert package+'/com.sunantongsan.help.ThemeHome' in homes
-system_home=next(line.strip() for line in homes.splitlines() if '/' in line and package not in line)
-adb('shell','cmd','package','set-home-activity',system_home)
+assert package not in homes, homes
+def default_home():
+    return adb('shell','cmd','package','resolve-activity','--brief','-a','android.intent.action.MAIN','-c','android.intent.category.HOME').splitlines()[-1]
+original_home=default_home()
 adb('shell','wm','size','420x900')
 studio()
-find('คืนหน้าหลักเดิม')
+find('คอลเลกชันธีม')
 for name in ('อดีต','อนาคต','เป็ดเป็ด','วิว','ดอกไม้','การ์ตูน'):
     find('เปิดชุด'+name)
 photo('collection-gallery')
 find('เปิดชุดเป็ดเป็ด',True)
 find('วิดเจ็ต')
 photo('pack-studio')
-find('คืนหน้าหลักเดิม',True)
-time.sleep(.7)
-focus=adb('shell','dumpsys','window')
-assert any('mCurrentFocus=' in line and ('settings' in line.lower() or 'permissioncontroller' in line.lower()) for line in focus.splitlines())
-adb('shell','input','keyevent','KEYCODE_BACK')
+find('ดูตัวอย่างเต็มจอ',True)
+find('เลือกของแต่ง',True)
+find('แต่งหน้าจอด้วยชุดเป็ดเป็ด')
 find('เพิ่มนาฬิกา',True)
 wait_for_pin()
 time.sleep(1)
@@ -114,7 +113,8 @@ assert 'kit.3.0.' in adb('shell','dumpsys','shortcut')
 adb('shell','input','keyevent','KEYCODE_HOME')
 time.sleep(.7)
 photo('pack-on-system-home')
-print('Verified system HOME settings, clock pin, app shortcut and pack wallpaper',flush=True)
+assert original_home==default_home()
+print('Verified original launcher, themed clock, app shortcut and wallpaper',flush=True)
 adb('shell','wm','size','reset')
 
 adb('shell','am','force-stop',package)
@@ -163,17 +163,3 @@ else:
 adb('shell','input','keyevent','KEYCODE_HOME');time.sleep(2)
 photo('home-3d')
 print('Confirmed active 3D wallpaper on launcher',flush=True)
-
-# Exercise the installed HOME activity, navigation, app drawer and all six local artwork sets.
-adb('shell','cmd','package','set-home-activity',package+'/com.sunantongsan.help.ThemeHome')
-adb('shell','input','keyevent','KEYCODE_HOME')
-find('แอปทั้งหมด',True)
-find('เลือกธีม · บ้านธีม',True)
-for name in ('อดีต','อนาคต','เป็ดเป็ด','วิว','ดอกไม้','การ์ตูน'):
-    find('เปิดชุด'+name,True)
-    find('ใช้ธีมทั้งหน้าหลัก',True)
-    find('แอปทั้งหมด')
-    photo('approved-'+str(('อดีต','อนาคต','เป็ดเป็ด','วิว','ดอกไม้','การ์ตูน').index(name)))
-    find('แอปทั้งหมด',True)
-    find('เลือกธีม · บ้านธีม',True)
-adb('shell','cmd','package','set-home-activity',system_home)

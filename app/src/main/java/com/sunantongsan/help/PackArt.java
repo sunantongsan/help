@@ -97,11 +97,20 @@ final class PackArt {
         c.translate(bounds.left,bounds.top);wallpaper(c,Math.round(bounds.width()),Math.round(bounds.height()));c.restore();
     }
     Bitmap clockPlate(){
-        Bitmap b=Bitmap.createBitmap(360,220,Bitmap.Config.ARGB_8888);Canvas c=new Canvas(b);plate(c,360,220,true);
-        illustration(c,new RectF(236,16,344,204),18);
-        c.drawCircle(322,181,16,brush(PAPER[k]));mark(c,MARK[k],INK[k],312,171,20);
+        Bitmap b=Bitmap.createBitmap(320,192,Bitmap.Config.ARGB_8888);
+        Canvas c=new Canvas(b);HomeAtlas atlas=new HomeAtlas(ctx,k);
+        if(k==0){
+            // The cinema's illuminated sign is blank, ready for the live clock.
+            atlas.paint(c,new Rect(68,322,245,424),0,0,320,192);
+        }else if(k==1){
+            // Centre the display on the split-flap panels and keep the instrument housing.
+            atlas.paint(c,new Rect(0,1024,236,1216),0,0,320,192);
+        }else{
+            atlas.paint(c,new Rect(0,1024,320,1216),0,0,320,192);
+        }
         return b;
     }
+    int clockInk(){return k==4?HomeAtlas.LIGHT[k]:HomeAtlas.DARK[k];}
     void text(Canvas c,String value,float x,float y,float size,int color,boolean bold,boolean center){
         Paint p=brush(color);p.setTypeface(Typeface.create("sans-serif",bold?Typeface.BOLD:Typeface.NORMAL));p.setTextSize(size);
         if(center)p.setTextAlign(Paint.Align.CENTER);c.drawText(value,x,y,p);

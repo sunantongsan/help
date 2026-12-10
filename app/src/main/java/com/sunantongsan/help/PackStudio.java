@@ -7,7 +7,7 @@ import android.content.pm.*;
 import android.graphics.*;
 import android.graphics.drawable.*;
 import android.os.*;
-import android.provider.Settings;
+
 import android.view.*;
 import android.widget.*;
 import java.time.*;
@@ -78,29 +78,29 @@ public class PackStudio extends Activity {
         super.onResume();
         ThemeUpdates.check(this,()->runOnUiThread(()->{if(!isDestroyed())render();}));
     }
-    private void useHome(){
-        getSharedPreferences("studio",0).edit().putInt("active",pack).apply();
-        Intent home=new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME);
-        ResolveInfo current=getPackageManager().resolveActivity(home,PackageManager.MATCH_DEFAULT_ONLY);
-        if(current!=null && getPackageName().equals(current.activityInfo.packageName)){startActivity(home);return;}
-        if(Build.VERSION.SDK_INT>=29){
-            android.app.role.RoleManager role=getSystemService(android.app.role.RoleManager.class);
-            if(role!=null && role.isRoleAvailable(android.app.role.RoleManager.ROLE_HOME)){
-                try{startActivityForResult(role.createRequestRoleIntent(android.app.role.RoleManager.ROLE_HOME),601);return;}
-                catch(ActivityNotFoundException|SecurityException ignored){}
-            }
-        }
-        restoreHome();
+    private void choosePieces(){
+        String[] items={"ตั้งวอลเปเปอร์","เพิ่มนาฬิกา","เพิ่มปฏิทิน","เลือกไอคอนแอป"};
+        new AlertDialog.Builder(this).setTitle("แต่งหน้าจอด้วยชุด"+PackArt.NAMES[pack])
+            .setItems(items,(d,which)->{
+                switch(which){
+                    case 0: confirmWallpaper();break;
+                    case 1: pinWidget(0);break;
+                    case 2: pinWidget(1);break;
+                    case 3: tab=1;render();break;
+                }
+            }).setNegativeButton("ปิด",null).show();
     }
-    @Override protected void onActivityResult(int request,int result,Intent data){
-        super.onActivityResult(request,result,data);
-        if(request==601 && result==RESULT_OK)startActivity(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME));
+    private void fullPreview(){
+        Cover cover=new Cover(pack,true);
+        cover.setContentDescription("ตัวอย่างการจัดวางชุด"+PackArt.NAMES[pack]);
+        new AlertDialog.Builder(this).setTitle(PackArt.TITLES[pack]).setView(cover)
+            .setPositiveButton("เลือกของแต่ง",(d,i)->choosePieces()).setNegativeButton("กลับ",null).show();
     }
     private void showCatalog(){
         LinearLayout head=row();page.addView(head);
         ImageView logo=new ImageView(this);logo.setImageResource(R.drawable.studio_mark);head.addView(logo,new LinearLayout.LayoutParams(dp(34),dp(34)));
-        TextView brand=label("บ้านธีม",21,FG,true);brand.setPadding(dp(8),0,0,0);
-        head.addView(brand,new LinearLayout.LayoutParams(0,-2,1));head.addView(link("คืนหน้าหลักเดิม",this::restoreHome));
+        TextView brand=label("บ้านธีม · แต่งหน้าจอ",21,FG,true);brand.setPadding(dp(8),0,0,0);
+        head.addView(brand,new LinearLayout.LayoutParams(0,-2,1));
         gap(page,5);page.addView(label("คอลเลกชันธีม",27,FG,true));gap(page,5);
         int[] order={0,1,3,4,5,2};
         for(int n=0;n<order.length;n+=2){
@@ -123,13 +123,13 @@ public class PackStudio extends Activity {
     }
     private void showDetail(){
         LinearLayout head=row();page.addView(head);head.addView(link("‹  คอลเลกชัน",()->{detail=false;render();}),
-            new LinearLayout.LayoutParams(0,-2,1));head.addView(link("คืนหน้าหลักเดิม",this::restoreHome));
+            new LinearLayout.LayoutParams(0,-2,1));
         page.addView(label(PackArt.NAMES[pack]+" · "+PackArt.TITLES[pack],24,PackArt.INK[pack],true));gap(page,6);
         Cover cover=new Cover(pack,true);cover.setBackground(bg(PackArt.PAPER[pack],18,0));cover.setClipToOutline(true);
         page.addView(cover,new LinearLayout.LayoutParams(-1,dp(164)));
         LinearLayout activate=row();page.addView(activate);
-        equal(activate,button("ดูเต็มจอ",false,()->startActivity(new Intent(this,ThemeHome.Preview.class).putExtra("preview",pack))),0);
-        equal(activate,button("ใช้ธีมทั้งหน้าหลัก",true,this::useHome),8);gap(page,6);
+        equal(activate,button("ดูตัวอย่างเต็มจอ",false,this::fullPreview),0);
+        equal(activate,button("เลือกของแต่ง",true,this::choosePieces),8);gap(page,6);
         String[] sections={"วิดเจ็ต","ไอคอน","พื้นหลัง"};LinearLayout tabs=row();tabs.setBackground(bg(0xffeae9de,16,0));
         tabs.setPadding(dp(3),dp(3),dp(3),dp(3));page.addView(tabs);
         for(int i=0;i<sections.length;i++){
@@ -153,7 +153,7 @@ public class PackStudio extends Activity {
         }
     }
     private void showIcons(){
-        page.addView(label("เลือกลาย แล้วเลือกแอปที่จะเปิด",15,FG,false));
+        page.addView(label("เลือกไอคอน แล้วเลือกแอปที่จะเปิดจากทางลัดนี้",15,FG,false));
         for(int start=0;start<PackArt.GLYPHS.length;start+=4){
             LinearLayout icons=row();page.addView(icons);
             for(int i=start;i<Math.min(start+4,PackArt.GLYPHS.length);i++){
@@ -165,23 +165,28 @@ public class PackStudio extends Activity {
         }
     }
     private Bitmap clockSample(PackArt drawing){
-        Bitmap b=drawing.clockPlate();Canvas c=new Canvas(b);int ink=PackArt.PAPER[drawing.k];
-        drawing.text(c,PackArt.NAMES[drawing.k],25,51,23,ink,true,false);
-        drawing.text(c,LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm")),22,133,77,ink,true,false);
-        drawing.text(c,LocalDate.now().format(DateTimeFormatter.ofPattern("EEE d MMM",PackArt.TH)),26,177,25,ink,false,false);return b;
+        Bitmap b=drawing.clockPlate();Canvas c=new Canvas(b);
+        String time=LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm"));
+        HomeAtlas.text(c,time,160,113,43,drawing.clockInk(),"sans-serif-condensed",false);
+        return b;
     }
     private class Cover extends View {
         final PackArt drawing;final boolean wide;
         Cover(int which,boolean wide){
             super(PackStudio.this);drawing=new PackArt(PackStudio.this,which);this.wide=wide;
         }
+        @Override protected void onMeasure(int wx,int hy){
+            int w=MeasureSpec.getSize(wx);
+            int height=Math.min(getResources().getDisplayMetrics().heightPixels*2/3,w*2);
+            setMeasuredDimension(resolveSize(w,wx),resolveSize(height,hy));
+        }
         @Override protected void onDraw(Canvas c){
             int w=getWidth(),h=getHeight();
             HomeAtlas atlas=new HomeAtlas(PackStudio.this,drawing.k);
             if(wide){
                 c.drawColor(HomeAtlas.DARK[drawing.k]);
-                float aspect=h/1024f;int width=Math.round(512*aspect);c.save();c.translate((w-width)/2f,0);
-                atlas.scene(c,width,h);c.restore();
+                float aspect=Math.min(h/1024f,w/512f);int width=Math.round(512*aspect);c.save();c.translate((w-width)/2f,0);
+                atlas.scene(c,width,Math.round(1024*aspect));c.restore();
             }else{
                 atlas.paint(c,new Rect(0,250,512,825),0,0,w,h);
                 float size=Math.min(w*.15f,h*.28f);
@@ -190,17 +195,11 @@ public class PackStudio extends Activity {
         }
     }
     private void msg(String text){Toast.makeText(this,text,Toast.LENGTH_LONG).show();}
-    private void restoreHome(){
-        for(String action:new String[]{Settings.ACTION_HOME_SETTINGS,Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS,Settings.ACTION_SETTINGS}){
-            try{startActivity(new Intent(action));return;}catch(ActivityNotFoundException|SecurityException ignored){}
-        }
-        msg("เปิดการตั้งค่าเครื่อง แล้วค้นหา แอปหน้าจอหลัก");
-    }
     private void pinWidget(int type){
         AppWidgetManager m=getSystemService(AppWidgetManager.class);
         try{if(m!=null&&m.isRequestPinAppWidgetSupported()&&m.requestPinAppWidget(new ComponentName(this,PackWidget.PROVIDERS[pack][type]),null,null))return;}
         catch(IllegalStateException|SecurityException ignored){}
-        new AlertDialog.Builder(this).setMessage("กดพื้นที่ว่างบนหน้าหลักค้าง เลือก วิดเจ็ต → บ้านธีม แกลเลอรี → "+
+        new AlertDialog.Builder(this).setMessage("กดพื้นที่ว่างบนหน้าหลักค้าง เลือก วิดเจ็ต → บ้านธีม แต่งหน้าจอ → "+
             (type==0?"นาฬิกา":"ปฏิทิน")+" · "+PackArt.NAMES[pack]).setPositiveButton("ตกลง",null).show();
     }
     private void confirmWallpaper(){
