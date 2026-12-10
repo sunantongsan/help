@@ -1,9 +1,0 @@
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/widget"
-    android:layout_width="match_parent" android:layout_height="match_parent" android:background="#274335">
-    <ImageView android:id="@+id/picture" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" android:contentDescription="เพื่อนที่บ้านเมื่อวันวาน"/>
-    <LinearLayout android:id="@+id/clockPlate" android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="vertical" android:paddingLeft="8dp" android:paddingRight="8dp" android:layout_margin="6dp">
-        <TextClock android:layout_width="wrap_content" android:layout_height="wrap_content" android:format12Hour="HH:mm" android:format24Hour="HH:mm" android:textSize="24sp" android:textColor="#FFFFFF" android:includeFontPadding="false"/>
-        <TextClock android:layout_width="wrap_content" android:layout_height="wrap_content" android:format12Hour="EEE d MMM" android:format24Hour="EEE d MMM" android:textSize="12sp" android:textColor="#FFFFFF"/>
-    </LinearLayout>
-    <TextView android:id="@+id/caption" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="bottom" android:padding="6dp" android:textSize="16sp" android:textColor="#FFFFFF" android:background="#BF21382D"/>
-</FrameLayout>
