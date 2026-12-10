@@ -11,6 +11,12 @@ public class HouseWidget extends AppWidgetProvider {
     static final String[] PETS={"น้องหมา","น้องแมว","เจ้าทุย","น้องเป็ด","น้องกระต่าย","น้องนก"};
     static int number(Context c,String k,int fallback){return c.getSharedPreferences("house",0).getInt(k,fallback);}
     static Bitmap asset(Context c,String name,int i) throws IOException {
+        try(InputStream patch=ThemeUpdates.openArt(c,name+i)){
+            if(patch!=null){
+                Bitmap image=BitmapFactory.decodeStream(patch);
+                if(image!=null)return image;
+            }
+        }
         try(InputStream stream=c.getAssets().open("art/"+name+i+".webp")){return BitmapFactory.decodeStream(stream);}
     }
     static Bitmap paint(Context c,int w,int h) throws IOException {

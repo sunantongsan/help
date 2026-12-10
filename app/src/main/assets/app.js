@@ -11,7 +11,7 @@ const toolsList=[
 function load(key,fallback){try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}}
 function save(key,value){try{localStorage.setItem(key,JSON.stringify(value))}catch{}}
 let pet=load('pet',0), scene=load('scene',6), voiced=load('voiced',true), page='home', contact=load('contact',null), appts=load('appointments',[]), activeTool=-1;
-function art(key,i){return 'art/'+key+i+'.webp'}
+function art(key,i){if(patch.bundled&&patch.images?.[key+i])return 'frozen-theme/'+key+i+'.webp';if(patch.images?.[key+i])return 'https://theme-assets.invalid/'+patch.revision+'/'+key+i;return 'art/'+key+i+'.webp'}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function action(label,fn,cls='cta'){const b=document.createElement('button');b.className=cls;b.textContent=label;b.onclick=fn;$('#sheet-body').append(b);return b}
 function panel(text){const div=document.createElement('div');div.className='panel';div.textContent=text;$('#sheet-body').append(div)}
@@ -21,12 +21,27 @@ function modal(title,html=''){const d=$('#sheet');if(d.open)d.close();$('#sheet-
 function closeSheet(){if($('#sheet').open)$('#sheet').close()}
 const themeOrder=[6,7,8,0,1,2,3,4,5];
 const palettes=['#34563f','#345b59','#785338','#4d6640','#4d5b65','#38485a','#834b36','#496b53','#71603c'];
-const collections=[
+const bundledCollections=[
  {title:'ย้อนยุค',subtitle:'วิถีไทยเมื่อวันวาน',cover:6,ids:themeOrder},
  {title:'อนาคต',subtitle:'มหานครและดวงดาว',cover:9,ids:[9,10]},
  {title:'การ์ตูน',subtitle:'โลกขนมและก้อนเมฆ',cover:11,ids:[11,12]},
  {title:'เกมเป็ดเป็ด',subtitle:'กองทัพ Nova Duck',cover:13,ids:[13,14]}
 ];
+let patch={},collections=bundledCollections;
+function readThemeContent(){
+ if(!house?.themeContent)return;
+ try{
+  const next=JSON.parse(house.themeContent());
+  if(next.schema!==1||!Array.isArray(next.collections)||next.collections.length!==4)return;
+  patch=next;
+  collections=bundledCollections.map((group,i)=>({...group,...next.collections[i],ids:group.ids}));
+ }catch{}
+}
+readThemeContent();
+window.themeContentChanged=()=>{
+ readThemeContent();
+ if(page==='home'&&collection===null&&!$('#sheet').open)render();
+};
 const familyOf=id=>id<9?0:id<11?1:id<13?2:3;
 const hasWorld=id=>[6,7,8,9,11,13].includes(id);
 const clockTime=()=>new Date().toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
@@ -34,8 +49,8 @@ const dockKeys=['phone','clock','user'];
 const swatches=['#82492f','#244175','#944868','#49543a'];
 let collection=null, mode=load('mode','paint'), screenPreview=false;
 function catalog(){
- return '<section class="catalog-head"><h1>เลือกธีมหน้าจอ</h1><button class="voice-pill" id="talk" aria-label="เลือกธีมด้วยเสียง">'+icon('voice')+'</button></section><div class="collections">'+collections.map((f,i)=>
- '<button class="look family-'+i+'" data-family="'+i+'" aria-label="เปิดธีม'+f.title+'"><div class="look-art"><img src="'+portrait(f.cover)+'" alt=""><div class="mini-time" aria-hidden="true">'+clockTime()+'</div><div class="mini-dock" aria-hidden="true">'+dockKeys.map(k=>'<i>'+icon(k)+'</i>').join('')+'</div></div><div class="look-caption"><strong>'+f.title+'</strong><small>'+f.subtitle+'</small><span aria-hidden="true">↗</span></div></button>').join('')+'</div>';
+ return '<section class="catalog-head"><h1>'+esc(patch.heading||'เลือกธีมหน้าจอ')+'</h1><button class="voice-pill" id="talk" aria-label="เลือกธีมด้วยเสียง">'+icon('voice')+'</button></section><div class="collections">'+collections.map((f,i)=>({f,i})).sort((a,b)=>(a.f.position??a.i)-(b.f.position??b.i)).map(({f,i})=>
+ '<button class="look family-'+i+'" data-family="'+i+'" style="'+(f.color?'--card:'+f.color+';--letter:'+f.ink:'')+'" aria-label="เปิดธีม'+esc(f.title)+' · '+esc(f.subtitle)+'"><div class="look-art"><img src="'+portrait(f.cover)+'" alt=""><div class="mini-time" aria-hidden="true">'+clockTime()+'</div><div class="mini-dock" aria-hidden="true">'+dockKeys.map(k=>'<i>'+icon(k)+'</i>').join('')+'</div></div><div class="look-caption"><strong>'+esc(f.title)+'</strong><small>'+esc(f.subtitle)+'</small><span aria-hidden="true">↗</span></div></button>').join('')+'</div>';
 }
 function openCollection(id){
  collection=id;const f=collections[id], saved=load('scene',6);
@@ -62,7 +77,7 @@ function stage(){
   (screenPreview?'<div class="sample-clock"><strong>'+time+'</strong>'+date.toLocaleDateString('th-TH',{weekday:'long',day:'numeric',month:'long'})+'</div>':'')+
   '<img class="poster-pet" src="'+art('pets',pet)+'" alt="'+pets[pet]+'">'+
   (screenPreview?'<div class="sample-dock" aria-label="ตัวอย่างตำแหน่งไอคอน">'+dockKeys.map(k=>'<i>'+icon(k)+'</i>').join('')+'</div>':
-  '<div class="poster-title"><div>'+collections[familyOf(scene)].title+'</div><h1>'+scenes[scene]+'</h1><span>'+pets[pet]+' · '+(mode==='3d'?'ลากภาพเพื่อหมุน':'วอลเปเปอร์ภาพวาด')+'</span></div>')+'</section>';
+  '<div class="poster-title"><div>'+esc(collections[familyOf(scene)].title)+'</div><h1>'+scenes[scene]+'</h1><span>'+pets[pet]+' · '+(mode==='3d'?'ลากภาพเพื่อหมุน':'วอลเปเปอร์ภาพวาด')+'</span></div>')+'</section>';
 }
 function applyTheme(){
  const current=mode==='3d'&&hasWorld(scene)?'3d':'paint';
@@ -94,7 +109,7 @@ function render(){
  document.body.dataset.page=page;
  document.documentElement.style.setProperty('--forest',(page==='home'&&collection===null?'#3b3844':palettes[scene]||swatches[familyOf(scene)]));
  if(page==='home'&&collection===null)root.innerHTML=catalog();
- if(page==='home'&&collection!==null)root.innerHTML='<div class="collection-title"><button data-page="home" aria-label="กลับไปเลือกธีม">‹</button><h1>'+collections[collection].title+'</h1></div>'+stage()+'<h2 class="variant-name">'+scenes[scene]+'</h2>'+'<div class="theme-actions"><button class="cta" id="apply-theme">'+icon('flower')+' ใช้ธีมนี้</button><button class="secondary" id="edit-pet">'+icon('user')+' เปลี่ยนเพื่อน</button></div><div class="section"><h2>เลือกฉากของคุณ</h2><span class="sub">'+collections[collection].ids.length+' ฉาก</span></div>'+gallery();
+ if(page==='home'&&collection!==null)root.innerHTML='<div class="collection-title"><button data-page="home" aria-label="กลับไปเลือกธีม">‹</button><h1>'+esc(collections[collection].title)+'</h1></div>'+stage()+'<h2 class="variant-name">'+scenes[scene]+'</h2>'+'<div class="theme-actions"><button class="cta" id="apply-theme">'+icon('flower')+' ใช้ธีมนี้</button><button class="secondary" id="edit-pet">'+icon('user')+' เปลี่ยนเพื่อน</button></div><div class="section"><h2>เลือกฉากของคุณ</h2><span class="sub">'+collections[collection].ids.length+' ฉาก</span></div>'+gallery();
  if(page==='dress')root.innerHTML='<div class="pagehead"><h1>เลือกเพื่อนประจำธีม</h1></div>'+choices('pets',pets,pet)+'<div class="section"><h2>'+scenes[scene]+' กับ'+pets[pet]+'</h2></div>'+stage()+'<button class="cta" id="apply-theme">ใช้ธีมนี้</button><button class="secondary" id="full-art">ดูภาพวาดเต็ม</button>';
  if(page==='tools')root.innerHTML='<div class="pagehead"><h1>ตัวช่วยประจำบ้าน</h1></div><button class="talk" id="talk"><span class="ico">'+icon('voice')+'</span><strong>คุยกับ'+pets[pet]+'</strong></button><div class="items">'+toolsList.map((_,i)=>row(i)).join('')+'</div>';
  startWorld();

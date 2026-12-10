@@ -47,6 +47,18 @@ public class Home extends Activity {
         settings.setJavaScriptEnabled(true);settings.setDomStorageEnabled(true);
         settings.setAllowFileAccess(false);settings.setAllowContentAccess(false);settings.setBlockNetworkLoads(true);
         web.setWebViewClient(new WebViewClient(){
+            @Override public WebResourceResponse shouldInterceptRequest(WebView v,WebResourceRequest req){
+                Uri uri=req.getUrl();
+                if(!"https".equals(uri.getScheme())||!"theme-assets.invalid".equals(uri.getHost()))return null;
+                java.util.List<String> parts=uri.getPathSegments();
+                try{
+                    if(parts.size()==2){
+                        java.io.File f=ThemeUpdates.image(Home.this,Integer.parseInt(parts.get(0)),parts.get(1));
+                        if(f!=null)return new WebResourceResponse("image/webp",null,new java.io.FileInputStream(f));
+                    }
+                }catch(java.io.IOException|NumberFormatException ignored){}
+                return new WebResourceResponse("image/webp",null,null);
+            }
             @Override public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest req){return true;}
             @Override public void onPageFinished(WebView v,String url){
                 if(!"file:///android_asset/index.html".equals(url))return;
@@ -77,6 +89,11 @@ public class Home extends Activity {
         else if("family".equals(key))js("showPage('tools');tool(7)");
     }
     @Override public void onResume(){super.onResume();
+        final Context app=getApplicationContext();
+        ThemeUpdates.check(app,()->{
+            HouseWidget.refresh(app);
+            runOnUiThread(()->{if(!isDestroyed()&&pageReady)js("window.themeContentChanged()");});
+        });
         SharedPreferences prefs=getSharedPreferences("house",0);
         if(prefs.getBoolean("installPending",false)){
             prefs.edit().remove("installPending").apply();
@@ -87,6 +104,7 @@ public class Home extends Activity {
     @Override public void onBackPressed(){web.evaluateJavascript("window.nativeBack && window.nativeBack()",v->{if(!"true".equals(v))finish();});}
     @Override public void onDestroy(){if(speech!=null){speech.stop();speech.shutdown();}web.removeJavascriptInterface("House");web.destroy();super.onDestroy();}
     private class Bridge {
+        @JavascriptInterface public String themeContent(){return ThemeUpdates.config(Home.this);}
         @JavascriptInterface public String mesh(String key){
             try{return android.util.Base64.encodeToString(VillageAssets.mesh(Home.this,key),android.util.Base64.NO_WRAP);}
             catch(java.io.IOException e){return "";}

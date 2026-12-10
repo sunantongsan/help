@@ -1,0 +1,14 @@
+name: Check theme patch without building Android
+on:
+  push:
+    paths: ['patches/v1/**', 'scripts/theme_pack.py']
+  pull_request:
+    paths: ['patches/v1/**', 'scripts/theme_pack.py']
+permissions:
+  contents: read
+jobs:
+  content:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/theme_pack.py

@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "revision": 1,
+  "heading": "เลือกธีมหน้าจอ",
+  "collections": [
+    {
+      "title": "ย้อนยุค",
+      "subtitle": "รถเมล์ ทุ่งนา และบ้านไม้",
+      "cover": 6,
+      "color": "#f2e4ca",
+      "ink": "#513325",
+      "position": 0
+    },
+    {
+      "title": "อนาคต",
+      "subtitle": "จากกรุงเทพฯ สู่ดวงจันทร์",
+      "cover": 9,
+      "color": "#202945",
+      "ink": "#e4fbff",
+      "position": 1
+    },
+    {
+      "title": "การ์ตูน",
+      "subtitle": "ร้านขนมและบ้านบนเมฆ",
+      "cover": 11,
+      "color": "#fae4e5",
+      "ink": "#723c4a",
+      "position": 2
+    },
+    {
+      "title": "เกมเป็ดเป็ด",
+      "subtitle": "ผู้พันเป็ดกับป้อมบัญชาการ",
+      "cover": 13,
+      "color": "#28382f",
+      "ink": "#ffedb8",
+      "position": 3
+    }
+  ],
+  "images": {
+    "portrait9": {
+      "sha256": "a277dc1ae8b100c2642718b502207721654c4cbdb02e9a538800d0d538f6d583",
+      "bytes": 241216
+    }
+  }
+}

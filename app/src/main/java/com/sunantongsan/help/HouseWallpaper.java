@@ -16,9 +16,11 @@ public class HouseWallpaper extends WallpaperService {
         private final long started=SystemClock.elapsedRealtime();
         private Bitmap scene,pet;
         private boolean visible;
-        private int sceneId=-1,petId=-1;
+        private int sceneId=-1,petId=-1,revision=-1;
         private void refresh() throws IOException {
             int s=HouseWidget.number(HouseWallpaper.this,"scene",6),p=HouseWidget.number(HouseWallpaper.this,"pet",0);
+            int next=ThemeUpdates.revision(HouseWallpaper.this);
+            if(next!=revision){sceneId=-1;petId=-1;revision=next;}
             if(s!=sceneId||scene==null){if(scene!=null)scene.recycle();scene=HouseWidget.asset(HouseWallpaper.this,s>=6?"portrait":"scenes",s);sceneId=s;}
             if(p!=petId||pet==null){if(pet!=null)pet.recycle();pet=HouseWidget.asset(HouseWallpaper.this,"pets",p);petId=p;}
         }

@@ -2,11 +2,24 @@ plugins { id 'com.android.application' }
 android {
     namespace 'com.sunantongsan.help'
     compileSdk 35
+    buildTypes {
+        debug { applicationIdSuffix ".testing" }
+    }
     defaultConfig {
         applicationId 'com.sunantongsan.themestudio'
         minSdk 26
         targetSdk 35
-        versionCode 3
-        versionName '0.3.0'
+        versionCode 4
+        versionName '0.4.0'
     }
 }
+
+def frozenAssets = layout.buildDirectory.dir('generated/themeAssets')
+def freezeReleaseTheme = tasks.register('freezeReleaseTheme', Exec) {
+    inputs.dir(rootProject.file('patches/v1'))
+    inputs.file(rootProject.file('scripts/theme_pack.py'))
+    outputs.dir(frozenAssets)
+    commandLine 'python3', rootProject.file('scripts/theme_pack.py'), frozenAssets.get().dir('frozen-theme').asFile
+}
+android.sourceSets.release.assets.srcDir(frozenAssets)
+tasks.named('preReleaseBuild').configure { dependsOn(freezeReleaseTheme) }
