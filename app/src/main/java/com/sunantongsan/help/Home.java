@@ -96,6 +96,9 @@ public class Home extends Activity {
                 .putExtra(RecognizerIntent.EXTRA_LANGUAGE,"th-TH").putExtra(RecognizerIntent.EXTRA_PROMPT,"น้องกำลังฟังค่ะ");
             try{startActivityForResult(i,VOICE);}catch(ActivityNotFoundException e){notice("เครื่องนี้ยังไม่มีบริการฟังเสียง เลือกประโยคตัวอย่างได้");}
         });}
+        @JavascriptInterface public void liveWallpaper(){runOnUiThread(()->launch(
+            new Intent(WallpaperManager.ACTION_CHANGE_LIVE_WALLPAPER).putExtra(WallpaperManager.EXTRA_LIVE_WALLPAPER_COMPONENT,new ComponentName(Home.this,HouseWallpaper.class)),
+            "เครื่องนี้เปิดวอลเปเปอร์เคลื่อนไหวไม่ได้ เลือกภาพนิ่งได้ค่ะ"));}
         @JavascriptInterface public void wallpaper(){runOnUiThread(()->new AlertDialog.Builder(Home.this)
             .setTitle("ใช้ภาพนี้เป็นวอลเปเปอร์หน้าหลัก?").setNegativeButton("ไว้ก่อน",null)
             .setPositiveButton("ตั้งวอลเปเปอร์",(d,w)->new Thread(()->{

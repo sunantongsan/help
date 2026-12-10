@@ -15,7 +15,31 @@ jobs:
         with:
           gradle-version: '8.11.1'
       - run: gradle --no-daemon :app:assembleDebug
+      - name: Build preview and check the eight assistant flows
+        run: |
+          python3 scripts/preview.py
+          cd build/preview
+          python3 - <<'PYTEST'
+          from pathlib import Path
+          html = Path('Baan-Muea-Wan-Wan.html').read_text()
+          test = Path('../../scripts/smoke.js').read_text()
+          Path('smoke.html').write_text(html.replace('</body>', '<script>' + test + '</script></body>'))
+          PYTEST
+          google-chrome --headless --no-sandbox --disable-gpu --user-data-dir="$RUNNER_TEMP/house-test" --dump-dom "file://$PWD/smoke.html" > "$RUNNER_TEMP/house-dom"
+          python3 - <<'PYCHECK'
+          import os, re
+          from pathlib import Path
+          title = re.search(r'<title>(.*?)</title>', (Path(os.environ['RUNNER_TEMP']) / 'house-dom').read_text()).group(1)
+          print(title)
+          assert title == 'HOUSE_SMOKE_PASS'
+          PYCHECK
+          rm smoke.html
+          google-chrome --headless --no-sandbox --disable-gpu --hide-scrollbars --user-data-dir="$RUNNER_TEMP/house-photo" --window-size=414,900 --virtual-time-budget=1500 --screenshot="$PWD/Baan-Muea-Wan-Wan.png" "file://$PWD/Baan-Muea-Wan-Wan.html"
       - uses: actions/upload-artifact@v4
         with:
           name: Baan-Muea-Wan-Wan-Android
           path: app/build/outputs/apk/debug/app-debug.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Baan-Muea-Wan-Wan-Preview
+          path: build/preview/

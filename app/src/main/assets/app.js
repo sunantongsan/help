@@ -79,7 +79,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if(b.id==='talk'){talkPanel();if(house)listen('command')}
  else if(b.id==='close'){closeSheet();stopSound()}
  else if(b.id==='sound'){voiced=!voiced;save('voiced',voiced);stopSound();render();toast(voiced?'เปิดเสียงผู้ช่วยแล้ว':'ปิดเสียงผู้ช่วยแล้ว')}
- else if(b.id==='wall'||b.id==='widget'){if(house){if(b.id==='wall')house.wallpaper();else house.widget()}else toast('ฟังก์ชันนี้ใช้ได้ในแอป Android')}
+ else if(b.id==='wall'||b.id==='widget'){if(house){if(b.id==='wall'){modal('ตั้งวอลเปเปอร์');action('ภาพเคลื่อนไหว',()=>{closeSheet();house.liveWallpaper()});action('ภาพนิ่ง',()=>{closeSheet();house.wallpaper()},'secondary')}else house.widget()}else toast('ฟังก์ชันนี้ใช้ได้ในแอป Android')}
 });
 $('#sheet').addEventListener('click',e=>{if(e.target===$('#sheet'))closeSheet()});
 document.querySelectorAll('[data-icon]').forEach(x=>x.innerHTML=icon(x.dataset.icon));render();
