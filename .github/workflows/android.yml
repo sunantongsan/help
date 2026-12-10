@@ -79,8 +79,11 @@ jobs:
             adb logcat -d -s chromium:I AndroidRuntime:E | tail -60
             grep -q 'เกมเป็ดเป็ด' /tmp/home-ui.xml && grep -q 'อนาคต' /tmp/home-ui.xml && grep -q 'การ์ตูน' /tmp/home-ui.xml && grep -q 'ย้อนยุค' /tmp/home-ui.xml
             adb exec-out screencap -p > native-gallery.png
-            adb shell am start -W -n com.sunantongsan.themestudio/com.sunantongsan.help.Home --es themeAction appointments
+            adb shell am start -W -a android.intent.action.VIEW -f 0x24000000 -n com.sunantongsan.themestudio/com.sunantongsan.help.Home --es themeAction appointments
             for attempt in $(seq 1 8); do adb shell uiautomator dump --compressed /sdcard/shortcut-ui.xml >/dev/null 2>&1 || true; adb shell cat /sdcard/shortcut-ui.xml > /tmp/shortcut-ui.xml; grep -q 'บันทึกนัด' /tmp/shortcut-ui.xml && break; sleep 1; done
+            adb exec-out screencap -p > native-shortcut.png
+            adb logcat -d -s chromium:I AndroidRuntime:E ThemeShortcut:I | tail -60
+            cat /tmp/shortcut-ui.xml
             grep -q 'บันทึกนัด' /tmp/shortcut-ui.xml
             adb shell am start -W -a android.service.wallpaper.CHANGE_LIVE_WALLPAPER --ecn android.service.wallpaper.extra.LIVE_WALLPAPER_COMPONENT com.sunantongsan.themestudio/com.sunantongsan.help.VillageWallpaper
             sleep 3
@@ -91,6 +94,7 @@ jobs:
             adb logcat -d -s VillageWallpaper:I | grep "First 3D frame displayed"
             test -z "$(adb logcat -d -s VillageWallpaper:W | grep 'Render unavailable' || true)"
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: Android-wallpaper-screen
           path: native-*.png
