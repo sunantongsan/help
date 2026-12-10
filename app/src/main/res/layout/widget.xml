@@ -1,0 +1,5 @@
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/widget"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:background="#274335">
+    <ImageView android:id="@+id/picture" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" android:contentDescription="เพื่อนที่บ้านเมื่อวันวาน"/>
+    <TextView android:id="@+id/caption" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="bottom" android:padding="6dp" android:textSize="16sp" android:textColor="#FFFFFF" android:background="#BF21382D"/>
+</FrameLayout>
