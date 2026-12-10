@@ -79,9 +79,21 @@ public class Home extends Activity {
     @Override public void onBackPressed(){web.evaluateJavascript("window.nativeBack && window.nativeBack()",v->{if(!"true".equals(v))finish();});}
     @Override public void onDestroy(){if(speech!=null){speech.stop();speech.shutdown();}web.removeJavascriptInterface("House");web.destroy();super.onDestroy();}
     private class Bridge {
-        @JavascriptInterface public void choose(int pet,int scene){
+        @JavascriptInterface public String mesh(String key){
+            try{return android.util.Base64.encodeToString(VillageAssets.mesh(Home.this,key),android.util.Base64.NO_WRAP);}
+            catch(java.io.IOException e){return "";}
+        }
+        @JavascriptInterface public String shader(String ext){
+            try{return VillageAssets.shader(Home.this,ext);}catch(java.io.IOException e){return "";}
+        }
+        @JavascriptInterface public void wall3d(){runOnUiThread(()->launch(
+            new Intent(WallpaperManager.ACTION_CHANGE_LIVE_WALLPAPER).putExtra(WallpaperManager.EXTRA_LIVE_WALLPAPER_COMPONENT,new ComponentName(Home.this,VillageWallpaper.class)),
+            "เครื่องนี้เปิดวอลเปเปอร์ 3D ไม่ได้"));}
+        @JavascriptInterface public void chooseTheme(int pet,int scene,String mode){
             if(pet<0||pet>=6||scene<0||scene>=9)return;
-            getSharedPreferences("house",0).edit().putInt("pet",pet).putInt("scene",scene).apply();
+            SharedPreferences.Editor edit=getSharedPreferences("house",0).edit().putInt("pet",pet).putInt("scene",scene);
+            if(scene>=6&&"3d".equals(mode))edit.putInt("worldScene",scene);
+            edit.apply();
             HouseWidget.refresh(Home.this);
         }
         @JavascriptInterface public void say(String t){runOnUiThread(()->{

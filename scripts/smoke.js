@@ -9,15 +9,25 @@ function check(value, message) {
 }
 try {
     click('#sound');
-    click('[data-page="dress"]');
-    check(document.querySelectorAll('[data-choice="pets"]').length === 6, 'Pet count');
-    check(document.querySelectorAll('[data-choice="scenes"]').length === 9, 'Scene count');
-    click('[data-choice="pets"][data-id="2"]');
+    check(document.querySelectorAll('[data-choice="scenes"]').length === 9, 'Scene gallery');
     click('[data-choice="scenes"][data-id="7"]');
-    check(localStorage.getItem('pet') === '2' && localStorage.getItem('scene') === '7', 'Selection persistence');
+    click('[data-mode="3d"]');
+    check(document.querySelector('.running-3d canvas'), 'Actual WebGL scene');
+    click('#screen-preview');
+    check(document.querySelector('.sample-clock'), 'Home screen preview');
+    click('#screen-preview');
+    click('#edit-pet');
+    check(document.querySelectorAll('[data-choice="pets"]').length === 6, 'Pet choices');
+    click('[data-choice="pets"][data-id="2"]');
+    click('#apply-theme');
+    check(localStorage.getItem('pet') === '2' && localStorage.getItem('scene') === '7' && localStorage.getItem('mode') === '"3d"', 'Apply theme');
+    click('#close');
     click('#full-art');
     check(document.querySelector('#sheet').open && document.querySelector('#sheet-body img'), 'Full scene preview');
     click('#close');
+    click('[data-page="home"]');
+    click('[data-choice="scenes"][data-id="1"]');
+    check(!document.querySelector('[data-mode="3d"]'), 'Painting-only scene');
     click('[data-page="tools"]');
     for (let i=0;i<8;i++) {
         click('[data-tool="'+i+'"]');

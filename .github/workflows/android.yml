@@ -25,7 +25,7 @@ jobs:
           test = Path('../../scripts/smoke.js').read_text()
           Path('smoke.html').write_text(html.replace('</body>', '<script>' + test + '</script></body>'))
           PYTEST
-          google-chrome --headless --no-sandbox --disable-gpu --user-data-dir="$RUNNER_TEMP/house-test" --dump-dom "file://$PWD/smoke.html" > "$RUNNER_TEMP/house-dom"
+          google-chrome --headless --no-sandbox --use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader --user-data-dir="$RUNNER_TEMP/house-test" --dump-dom "file://$PWD/smoke.html" > "$RUNNER_TEMP/house-dom"
           python3 - <<'PYCHECK'
           import os, re
           from pathlib import Path
@@ -34,7 +34,8 @@ jobs:
           assert title == 'HOUSE_SMOKE_PASS'
           PYCHECK
           rm smoke.html
-          google-chrome --headless --no-sandbox --disable-gpu --hide-scrollbars --user-data-dir="$RUNNER_TEMP/house-photo" --window-size=414,900 --virtual-time-budget=1500 --screenshot="$PWD/Baan-Muea-Wan-Wan.png" "file://$PWD/Baan-Muea-Wan-Wan.html"
+          google-chrome --headless --no-sandbox --use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader --hide-scrollbars --user-data-dir="$RUNNER_TEMP/house-photo" --window-size=414,900 --virtual-time-budget=1500 --screenshot="$PWD/Baan-Muea-Wan-Wan.png" "file://$PWD/Baan-Muea-Wan-Wan.html"
+          google-chrome --headless --no-sandbox --use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader --hide-scrollbars --user-data-dir="$RUNNER_TEMP/house-3d" --window-size=414,900 --virtual-time-budget=900 --screenshot="$PWD/Baan-Muea-Wan-Wan-3D.png" "file://$PWD/Baan-Muea-Wan-Wan.html#3d"
       - uses: actions/upload-artifact@v4
         with:
           name: Baan-Muea-Wan-Wan-Android
@@ -43,3 +44,36 @@ jobs:
         with:
           name: Baan-Muea-Wan-Wan-Preview
           path: build/preview/
+
+  device-check:
+    needs: apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 16
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: Baan-Muea-Wan-Wan-Android
+          path: apk
+      - name: Enable emulator acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          arch: x86_64
+          target: google_apis
+          script: |
+            adb install apk/app-debug.apk
+            adb shell am start -W -n com.sunantongsan.help.theme/com.sunantongsan.help.Home
+            adb shell am start -W -a android.service.wallpaper.CHANGE_LIVE_WALLPAPER --ecn android.service.wallpaper.extra.LIVE_WALLPAPER_COMPONENT com.sunantongsan.help.theme/com.sunantongsan.help.VillageWallpaper
+            sleep 3
+            adb shell dumpsys activity services com.sunantongsan.help.theme | grep VillageWallpaper
+            adb exec-out screencap -p > native-3d.png
+            test -z "$(adb logcat -d -b crash | grep 'Process: com.sunantongsan.help.theme' || true)"
+            test -z "$(adb logcat -d -s VillageWallpaper:W | grep 'Render unavailable' || true)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Android-wallpaper-screen
+          path: native-3d.png

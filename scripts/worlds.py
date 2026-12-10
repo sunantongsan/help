@@ -1,0 +1,154 @@
+"""Bake the Thai village miniatures. 16-byte vertices are shared by GLES and WebGL."""
+from pathlib import Path
+import gzip, math, random, struct
+root=Path(__file__).resolve().parents[1]/"app/src/main/assets/world"
+root.mkdir(exist_ok=True)
+verts=bytearray()
+motion=0
+pivot=(0,0,0)
+def group(m=0,p=(0,0,0)):
+    global motion,pivot
+    motion,pivot=m,p
+def tri(a,b,c,col):
+    u=[b[i]-a[i] for i in range(3)];v=[c[i]-a[i] for i in range(3)]
+    n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]]
+    length=math.sqrt(sum(i*i for i in n)) or 1
+    light=.76+.24*sum(n[i]*(-.48,.83,.28)[i] for i in range(3))/length
+    rgb=[min(255,int(int(col[i:i+2],16)*light)) for i in (0,2,4)]
+    for p in (a,b,c):
+        verts.extend(struct.pack('<6h4B',*[round(x*64) for x in (*p,*pivot)],*rgb,motion))
+def quad(a,b,c,d,col):tri(a,b,c,col);tri(a,c,d,col)
+def box(x,y,z,w,h,d,col):
+    a,b=x-w/2,x+w/2;j,k=y-h/2,y+h/2;s,t=z-d/2,z+d/2
+    p=[(a,j,s),(b,j,s),(b,k,s),(a,k,s),(a,j,t),(b,j,t),(b,k,t),(a,k,t)]
+    for ids in [(4,5,6,7),(1,0,3,2),(0,4,7,3),(5,1,2,6),(3,7,6,2),(0,1,5,4)]:quad(*(p[i] for i in ids),col)
+def oval(x,y,z,w,h,d,col,steps=10,rings=6):
+    def pt(i,j):
+        a=math.pi*2*i/steps;b=math.pi*(j/rings-.5)
+        return (x+w*math.cos(a)*math.cos(b),y+h*math.sin(b),z+d*math.sin(a)*math.cos(b))
+    for j in range(rings):
+        for i in range(steps):
+            a,b,c,e=pt(i,j),pt(i,j+1),pt(i+1,j+1),pt(i+1,j)
+            if j<rings-1:tri(a,b,c,col)
+            if j:tri(a,c,e,col)
+def tube(a,b,r1,r2,col,sides=8):
+    axis=[b[i]-a[i] for i in range(3)];l=math.sqrt(sum(x*x for x in axis)) or 1
+    n=[x/l for x in axis]
+    def cross(u,v):return [u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]]
+    u=cross(n,(0,1,0) if abs(n[1])<.9 else (1,0,0));l=math.sqrt(sum(x*x for x in u));u=[x/l for x in u];v=cross(n,u)
+    def pt(t,r,i):return tuple(t[j]+r*(u[j]*math.cos(2*math.pi*i/sides)+v[j]*math.sin(2*math.pi*i/sides)) for j in range(3))
+    for i in range(sides):
+        m,o=pt(a,r1,i),pt(a,r1,i+1);p,q=pt(b,r2,i),pt(b,r2,i+1)
+        quad(m,o,q,p,col);tri(a,o,m,col);tri(b,p,q,col)
+def tree(x,z,size=1):
+    tube((x,0,z),(x+.16*size,2.25*size,z),.14*size,.085*size,'806141')
+    for dx,dy,dz,c in [(-.47,2.18,.06,'839453'),(.41,2.24,-.12,'63814f'),(0,2.67,0,'a0aa60')]:
+        oval(x+dx*size,dy*size,z+dz*size,.83*size,.68*size,.80*size,c,7,4)
+def hut(x,z,s=1):
+    for dx in (-.68,.68):
+        for dz in (-.5,.5):box(x+dx*s,.42*s,z+dz*s,.12*s,.84*s,.12*s,'78522f')
+    box(x,.98*s,z,1.55*s,.82*s,1.18*s,'b58953')
+    for dx in (-.4,.38):box(x+dx*s,1.02*s,z+.601*s,.33*s,.4*s,.04*s,'454938')
+    a=(x-.94*s,1.34*s,z-.8*s);b=(x+.94*s,1.34*s,z-.8*s);c=(x+.94*s,1.34*s,z+.8*s);d=(x-.94*s,1.34*s,z+.8*s)
+    e=(x-.94*s,2.04*s,z);f=(x+.94*s,2.04*s,z)
+    quad(a,e,f,b,'9e543c');quad(d,c,f,e,'b56844');tri(a,d,e,'91663c');tri(b,f,c,'91663c')
+def ground(col):
+    box(0,-.17,0,64,.28,50,col)
+    for i in range(13):
+        x=-24+i*4
+        oval(x,.8,-12+(i%3)*.7,4.8,2.4+(i%4)*.5,3.5,['91aa8b','a4b297','99ac8c'][i%3],8,4)
+    for x,z,s in [(-6,-4,1.4),(-3,-6,1.1),(1,-7,1.5),(5,-5,1.45),(7,-3,1.1)]:tree(x,z,s)
+def human(x,z,s,shirt,m=0,bend=0,y=0,hat=False):
+    group(m,(x,y,z))
+    for side in (-1,1):
+        tube((x+.12*s*side,y+.08*s,z),(x+.10*s*side,y+.57*s,z),.075*s,.085*s,'4e5052')
+    hip=(x,y+.54*s,z);neck=(x+bend*s,y+(.99-abs(bend)*.35)*s,z)
+    tube(hip,neck,.16*s,.22*s,shirt)
+    for side in (-1,1):
+        tube((neck[0],neck[1]-.06*s,z+.16*s*side),(neck[0]+(.07+bend*.4)*s,y+(.54-abs(bend)*.23)*s,z+.20*s*side),.063*s,.046*s,'b88056')
+    yy=neck[1]+.16*s;oval(neck[0],yy,z,.145*s,.175*s,.15*s,'c38c60',8,5)
+    if hat:tube((neck[0],yy+.1*s,z),(neck[0],yy+.29*s,z),.32*s,.025*s,'dcc380',12)
+    else:oval(neck[0],yy+.10*s,z,.15*s,.10*s,.155*s,'42382e',8,4)
+    group()
+def buffalo(x,y,z,s):
+    oval(x,y+.57*s,z,.60*s,.33*s,.29*s,'67645b')
+    oval(x-.49*s,y+.71*s,z,.255*s,.27*s,.25*s,'706d61')
+    for dx in (-.36,.35):
+        for dz in (-.19,.19):tube((x+dx*s,y,z+dz*s),(x+dx*s,y+.50*s,z+dz*s),.065*s,.089*s,'58574e')
+    for side in (-1,1):
+        tube((x-.48*s,y+.84*s,z+.15*s*side),(x-.41*s,y+1.08*s,z+.43*s*side),.083*s,.015*s,'d9cba4')
+    oval(x-.68*s,y+.62*s,z,.15*s,.12*s,.19*s,'57564e')
+def bus():
+    ground('a9ae74');box(0,.004,0,52,.065,3.75,'d9a576');hut(-3.8,-3.7,1.35);hut(2.4,-3.7,1.5)
+    group(1)
+    box(.22,.57,0,3.5,.46,1.10,'ac4534');box(.50,.90,0,2.85,.36,1.12,'f3ce93')
+    box(-1.52,.64,0,1.04,.51,.91,'b04735');box(-1.52,.93,0,.99,.12,.91,'efd19e')
+    box(.48,1.41,0,2.85,.8,.98,'435550');box(.48,1.85,0,3.05,.14,1.25,'b34b34')
+    box(.48,1.75,0,2.97,.13,1.17,'f5cc90')
+    for side in (-1,1):
+        z=.526*side
+        for i in range(6):
+            x=-.65+i*.45;box(x,1.42,z,.37,.48,.05,'91a89a')
+            oval(x,1.37,z+.028*side,.073,.096,.035,'ac7653',7,4)
+            box(x-.22,1.42,z,.045,.64,.075,'d4b17b')
+        box(.42,.77,.567*side,3,.065,.045,'e6b45b')
+    box(-.96,1.47,0,.06,.42,.88,'a8b6a0');box(-1.009,1.46,0,.045,.47,.04,'714a37')
+    box(-2.05,.62,0,.06,.36,.59,'4c4c45')
+    for k in range(5):box(-2.092,.50+k*.065,0,.04,.020,.54,'e9cba0')
+    for side in (-1,1):oval(-2.035,.72,.377*side,.06,.08,.08,'ffe4a0')
+    box(-2.08,.36,0,.14,.09,1.03,'bcb8a7')
+    for x in (-1.44,1.37):
+        for side in (-1,1):
+            z=.56*side;group(2,(x,.39,z))
+            tube((x,.39,z-.13),(x,.39,z+.13),.34,.34,'343a36',16)
+            edge=z+side*.14
+            tube((x,.39,edge),(x,.39,edge+.03*side),.19,.19,'c3ae8b',12)
+            for i in range(4):
+                a=i*math.pi/2;oval(x+.10*math.cos(a),.39+.1*math.sin(a),edge+.04*side,.028,.028,.025,'625c50',6,3)
+    for i in range(7):
+        x=2.1+i*.31;z=-.2+.11*(i%3);group(3,(x,.3,z));oval(x,.21+i*.075,z,.33,.15+i*.018,.27,'dfb48a',7,4)
+    group()
+def rice():
+    ground('91a468')
+    for n in range(4):
+        box(0,.012,n*1.9-3,18,.07,1.72,'a4c0a2');box(0,.084,n*1.9-3.9,18,.14,.19,'8d9256')
+    for i in range(-11,12):
+        for j in range(-6,6):
+            x,z=i*.36+(j%2)*.14,j*.43
+            for lean in (-.08,.08):tri((x-.025,.06,z),(x+.023,.06,z+.01),(x+lean,.29,z-.03),'64854b')
+    for x,z,c in [(-1.4,.65,'947399'),(.12,.31,'6c8d87'),(1.15,-.78,'a96752')]:human(x,z,.92,c,4,.39,.04,True)
+    buffalo(-.5,.12,-2.55,1.02);human(-.40,-2.55,.64,'be854e',0,0,.70)
+    hut(3.6,-5,.92)
+def yard():
+    ground('c3a679');tree(-2.9,-1,1.56);hut(1.65,-3.3,1.65);box(-1.66,.42,.45,1.7,.12,.85,'a47b47')
+    for dx in (-.68,.68):box(-1.66+dx,.20,.42,.13,.40,.68,'806039')
+    for i in range(5):oval(-2.21+i*.28,.51,.48,.13,.071,.12,['a7a958','dcae62','89a060'][i%3])
+    human(-1.6,-.27,.76,'d9a259');human(-2.35,1.03,.73,'80a5a0')
+    human(-.43,.3,.89,'9b7582');human(1.91,.32,.93,'81a295');human(.79,.30,.91,'d59e60',5)
+    tube((-.42,.53,.32),(1.91,.53,.34),.019,.019,'b34f47',6)
+def companion(idx):
+    # Small sculpted animals look towards the camera beside the bottom-right road edge.
+    x,y,z=1.64,.05,1.39
+    if idx==2:buffalo(x,y,z,.70);return
+    body=['ca9c61','c88e56','','e6b949','e9d8bb','7494a4'][idx]
+    group(6,(x,y,z))
+    oval(x,y+.32,z,.26,.31,.29,body)
+    oval(x-.09,y+.65,z+.06,.25,.235,.22,body)
+    for side in (-1,1):
+        oval(x-.09+.10*side,y+.68,z+.25,.034,.044,.027,'39362e')
+    if idx in (0,1,4):
+        for side in (-1,1):
+            dx=x-.09+side*.205
+            if idx==0:oval(dx,y+.63,z+.1,.09,.19,.12,'98673f')
+            elif idx==1:tube((dx,y+.78,z+.04),(dx,y+1.01,z+.03),.109,.005,body,3)
+            else:oval(dx,y+.96,z+.01,.07,.23,.08,body)
+            oval(x+.15*side,y+.10,z+.15,.105,.09,.14,body)
+        oval(x-.09,y+.59,z+.26,.106,.078,.07,'edd3ac');oval(x-.09,y+.615,z+.315,.038,.036,.029,'47382c')
+    else:
+        tube((x-.1,y+.62,z+.23),(x-.11,y+.60,z+.42),.076,.015,'cc8b45')
+        for side in (-1,1):oval(x+side*.24,y+.36,z,.066,.16,.14,body)
+    group()
+def write(stem):
+    (root/(stem+'.bin.gz')).write_bytes(gzip.compress(verts,compresslevel=9,mtime=0));verts.clear();group()
+for i,fn in [(6,bus),(7,rice),(8,yard)]:fn();write('world'+str(i))
+for i in range(6):companion(i);write('pet'+str(i))

@@ -19,19 +19,60 @@ function toast(t){const v=$('#toast');v.textContent=t;v.hidden=false;clearTimeou
 function speak(t){if(!voiced)return;if(house){house.say(t);return}if(window.speechSynthesis){const u=new SpeechSynthesisUtterance(t);u.lang='th-TH';u.rate=.9;speechSynthesis.cancel();speechSynthesis.speak(u)}}
 function modal(title,html=''){const d=$('#sheet');if(d.open)d.close();$('#sheet-title').textContent=title;$('#sheet-body').innerHTML=html;d.showModal();d.scrollTop=0}
 function closeSheet(){if($('#sheet').open)$('#sheet').close()}
-function scenery(small=false){return '<div class="scene '+(small?'small-scene':'')+'"><img class="backdrop" alt="" src="'+art('scenes',scene)+'"><button class="full-art" id="full-art" aria-label="ดูภาพเต็ม">ดูภาพเต็ม</button><span class="scene-tag">'+pets[pet]+'</span><img class="pet" alt="'+pets[pet]+'" src="'+art('pets',pet)+'"><h1>'+scenes[scene]+'</h1></div>'}
+const themeOrder=[6,7,8,0,1,2,3,4,5];
+const palettes=['#34563f','#345b59','#785338','#4d6640','#4d5b65','#38485a','#834b36','#496b53','#71603c'];
+let mode=load('mode','paint'), screenPreview=false;
+if(location.hash==='#3d'){scene=6;mode='3d'}
+function portrait(i){return art(i>=6?'portrait':'scenes',i)}
+function gallery(){
+ return '<div class="theme-grid">'+themeOrder.map(i=>'<button class="theme-tile" data-choice="scenes" data-id="'+i+'" aria-pressed="'+(i===scene)+'"><img src="'+portrait(i)+'" alt=""><span>'+scenes[i]+'</span>'+(i>=6?'<em>3D</em>':'')+'</button>').join('')+'</div>';
+}
+function stage(){
+ const can3d=scene>=6;
+ const date=new Date();
+ const time=date.toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'});
+ return '<section class="poster'+(screenPreview?' phone-view':'')+'"><img class="scene-art" src="'+portrait(scene)+'" alt="'+scenes[scene]+'">'+
+  (mode==='3d'&&can3d?'<canvas id="village" tabindex="0" aria-label="ฉากสามมิติ ลากซ้ายขวาเพื่อหมุน"></canvas>':'')+
+  '<div class="poster-shade"></div><div class="mode-switch"><button data-mode="paint" aria-pressed="'+(mode==='paint')+'">ภาพวาด</button>'+
+  (can3d?'<button data-mode="3d" aria-pressed="'+(mode==='3d')+'">ฉาก 3D</button>':'')+'</div>'+
+  '<button class="view-btn" id="screen-preview">'+(screenPreview?'ปิดตัวอย่าง':'ลองบนหน้าจอ')+'</button>'+
+  (screenPreview?'<div class="sample-clock"><strong>'+time+'</strong>'+date.toLocaleDateString('th-TH',{weekday:'long',day:'numeric',month:'long'})+'</div>':'')+
+  '<img class="poster-pet" src="'+art('pets',pet)+'" alt="'+pets[pet]+'">'+
+  (screenPreview?'<div class="sample-dock" aria-label="ตัวอย่างตำแหน่งไอคอน">'+['phone','mail','clock','apps'].map(k=>'<i>'+icon(k)+'</i>').join('')+'</div>':
+  '<div class="poster-title"><div>บ้านเมื่อวันวาน</div><h1>'+scenes[scene]+'</h1><span>'+pets[pet]+' · '+(mode==='3d'?'ลากภาพเพื่อหมุน':'วอลเปเปอร์ภาพวาด')+'</span></div>')+'</section>';
+}
+function applyTheme(){
+ const current=mode==='3d'&&scene>=6?'3d':'paint';
+ if(house)house.chooseTheme(pet,scene,current);
+ save('pet',pet);save('scene',scene);save('mode',current);
+ modal('ใช้ธีม'+scenes[scene]);panel('ธีมของคุณ · '+pets[pet]);
+ if(!house){panel('บันทึกในตัวอย่างนี้แล้ว ใช้ไฟล์ APK เพื่อตั้งหน้าจอโทรศัพท์');action('ดูตัวอย่างหน้าจอ',()=>{closeSheet();screenPreview=true;render()});return}
+ if(current==='3d'){action('ตั้งวอลเปเปอร์ 3D บนหน้าจอ',()=>{closeSheet();house.wall3d()})}
+ else{action('ตั้งวอลเปเปอร์ภาพเคลื่อนไหว',()=>{closeSheet();house.liveWallpaper()});action('ตั้งภาพนิ่ง',()=>{closeSheet();house.wallpaper()},'secondary')}
+ action('เพิ่มวิดเจ็ตเพื่อนบนหน้าจอ',()=>{closeSheet();house.widget()},'secondary');
+}
+function startWorld(){
+ const canvas=$('#village');
+ if(!canvas)return;
+ if(VillageView.mount(canvas,scene,pet)){$('.poster').classList.add('running-3d')}
+ else{canvas.hidden=true;toast('แสดงภาพวาดแทน เครื่องนี้เปิดภาพ 3D ในแอปไม่ได้')}
+}
 function row(i,description){const [k,t,d]=toolsList[i];return '<button class="row" data-tool="'+i+'"><span class="ico '+(i===2?'alert':i===0?'gold':'')+'">'+icon(k)+'</span><span><strong>'+t+'</strong><small>'+esc(description||d)+'</small></span><span class="arrow">›</span></button>'}
 function choices(type,items,current){return '<div class="choice-grid">'+items.map((v,i)=>'<button aria-pressed="'+(i===current)+'" class="choice '+(type==='scenes'?'theme':'')+'" data-choice="'+type+'" data-id="'+i+'"><img loading="lazy" alt="" src="'+art(type,i)+'">'+v+'</button>').join('')+'</div>'}
 function render(){
+ VillageView.stop();
  const root=$('#content');
- if(page==='home')root.innerHTML=scenery()+'<button class="talk" id="talk"><span class="ico">'+icon('voice')+'</span><span><strong>คุยกับ'+pets[pet]+'</strong><small>ลองพูดว่า “หาเบอร์ลูกให้หน่อย”</small></span><span class="arrow">›</span></button><div class="section"><h2>ลองฟังน้องแจ้งข่าว</h2><span class="kind">ตัวอย่าง</span></div><div class="items">'+row(2,'มีคนอ้างว่าเป็นลูกและขอให้โอนเงิน')+row(0,'เงินในซิมลดลง · ฟังรายละเอียด')+row(1,'มีข้อความจากคนในบ้าน')+'</div>';
- if(page==='dress')root.innerHTML='<div class="pagehead"><h1>แต่งบ้าน</h1></div>'+scenery(true)+'<div class="section"><h2>เพื่อนของคุณ</h2></div>'+choices('pets',pets,pet)+'<div class="section"><h2>บ้านเมื่อวันวาน</h2></div>'+choices('scenes',scenes,scene)+'<div class="preview-actions"><button class="cta" id="wall">ตั้งวอลเปเปอร์</button><button class="secondary" id="widget">เพิ่มวิดเจ็ต</button></div>';
- if(page==='tools')root.innerHTML='<div class="pagehead"><h1>ตัวช่วยประจำบ้าน</h1></div><div class="items">'+toolsList.map((_,i)=>row(i)).join('')+'</div>';
+ document.body.dataset.page=page;
+ document.documentElement.style.setProperty('--forest',palettes[scene]);
+ if(page==='home')root.innerHTML=stage()+'<div class="theme-actions"><button class="cta" id="apply-theme">'+icon('flower')+' ใช้ธีมนี้</button><button class="secondary" id="edit-pet">'+icon('user')+' เปลี่ยนเพื่อน</button></div><div class="section"><h2>เลือกฉากของคุณ</h2><span class="sub">9 ฉาก</span></div>'+gallery();
+ if(page==='dress')root.innerHTML='<div class="pagehead"><h1>เลือกเพื่อนประจำธีม</h1></div>'+choices('pets',pets,pet)+'<div class="section"><h2>'+scenes[scene]+' กับ'+pets[pet]+'</h2></div>'+stage()+'<button class="cta" id="apply-theme">ใช้ธีมนี้</button><button class="secondary" id="full-art">ดูภาพวาดเต็ม</button>';
+ if(page==='tools')root.innerHTML='<div class="pagehead"><h1>ตัวช่วยประจำบ้าน</h1></div><button class="talk" id="talk"><span class="ico">'+icon('voice')+'</span><strong>คุยกับ'+pets[pet]+'</strong></button><div class="items">'+toolsList.map((_,i)=>row(i)).join('')+'</div>';
+ startWorld();
  document.querySelectorAll('[data-page]').forEach(b=>{if(b.dataset.page===page)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
  $('#sound').innerHTML=icon(voiced?'volume':'mute');$('#sound').setAttribute('aria-pressed',voiced);
 }
 function showPage(p){if(!['home','dress','tools'].includes(p))return;closeSheet();page=p;render();window.scrollTo(0,0)}
-function persistArt(){save('pet',pet);save('scene',scene);if(house)house.choose(pet,scene)}
+
 function hear(title,t){panel(t);speak(t);action('ฟังอีกครั้ง',()=>speak(t),'secondary')}
 const risk='ระวังก่อนโอนค่ะ คนส่งอ้างว่าเป็นลูก เปลี่ยนเบอร์ และขอเงินด่วน ลองโทรถามที่เบอร์เดิมก่อนนะคะ';
 const msg='นิดส่งข้อความมาค่ะ แม่ เย็นนี้หนูแวะไปหา';
@@ -74,7 +115,11 @@ window.nativeBack=()=>{if($('#sheet').open){closeSheet();return true}if(page!=='
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.page)showPage(b.dataset.page);
  else if(b.dataset.tool!==undefined)tool(Number(b.dataset.tool));
- else if(b.dataset.choice){if(b.dataset.choice==='pets')pet=+b.dataset.id;else scene=+b.dataset.id;persistArt();render()}
+ else if(b.dataset.mode){mode=b.dataset.mode;render()}
+ else if(b.id==='screen-preview'){screenPreview=!screenPreview;render()}
+ else if(b.id==='apply-theme'){applyTheme()}
+ else if(b.id==='edit-pet'){showPage('dress')}
+ else if(b.dataset.choice){if(b.dataset.choice==='pets')pet=+b.dataset.id;else{scene=+b.dataset.id;if(scene<6)mode='paint';window.scrollTo(0,0)}render()}
  else if(b.id==='full-art'){modal(scenes[scene]);const img=document.createElement('img');img.src=art('scenes',scene);img.alt=scenes[scene];img.style.width='100%';$('#sheet-body').append(img)}
  else if(b.id==='talk'){talkPanel();if(house)listen('command')}
  else if(b.id==='close'){closeSheet();stopSound()}
