@@ -114,10 +114,10 @@ for attempt in range(15):
            for line in focus.splitlines()): break
     time.sleep(.3)
 else: raise AssertionError('Android did not open its HOME role selector')
-adb('shell','input','keyevent','KEYCODE_BACK')
-find('ใช้หน้าหลักนี้')
-adb('shell','cmd','package','set-home-activity',package+'/com.sunantongsan.help.ThemeHome')
+find('Cancel',True)
 find('ใช้หน้าหลักนี้',True)
+find('บ้านธีม โฮม',True)
+find('Set as default',True)
 find('เลือกธีม')
 adb('shell','input','keyevent','KEYCODE_HOME')
 find('กองบัญชาการเป็ด')
