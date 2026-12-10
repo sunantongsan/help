@@ -128,7 +128,7 @@ public class PackStudio extends Activity {
         Cover cover=new Cover(pack,true);cover.setBackground(bg(PackArt.PAPER[pack],18,0));cover.setClipToOutline(true);
         page.addView(cover,new LinearLayout.LayoutParams(-1,dp(164)));
         LinearLayout activate=row();page.addView(activate);
-        equal(activate,button("ดูเต็มจอ",false,()->startActivity(new Intent(this,ThemeHome.class).putExtra("preview",pack))),0);
+        equal(activate,button("ดูเต็มจอ",false,()->startActivity(new Intent(this,ThemeHome.Preview.class).putExtra("preview",pack))),0);
         equal(activate,button("ใช้ธีมทั้งหน้าหลัก",true,this::useHome),8);gap(page,6);
         String[] sections={"วิดเจ็ต","ไอคอน","พื้นหลัง"};LinearLayout tabs=row();tabs.setBackground(bg(0xffeae9de,16,0));
         tabs.setPadding(dp(3),dp(3),dp(3),dp(3));page.addView(tabs);

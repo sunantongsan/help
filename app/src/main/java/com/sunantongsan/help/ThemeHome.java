@@ -21,7 +21,7 @@ public class ThemeHome extends Activity {
     private final Runnable tick=new Runnable(){public void run(){scene.invalidate();handler.postDelayed(this,60000-System.currentTimeMillis()%60000);}};
     @Override public void onCreate(Bundle state){
         super.onCreate(state);
-        preview=getIntent().hasExtra("preview");
+        preview=this instanceof Preview;
         FrameLayout root=new FrameLayout(this);root.setBackgroundColor(0xff18232a);setContentView(root);
         if(Build.VERSION.SDK_INT>=35)root.setOnApplyWindowInsetsListener((v,in)->{
             android.graphics.Insets b=in.getInsets(WindowInsets.Type.systemBars()|WindowInsets.Type.displayCutout());
@@ -35,7 +35,8 @@ public class ThemeHome extends Activity {
                     v.layout(w*(s%4)/4,h*(s<4?718:880)/1024,w*(s%4+1)/4,h*(s<4?871:1000)/1024);
                 }
                 getChildAt(9).layout(w/3,h*639/1024,2*w/3,h*713/1024);
-                getChildAt(10).layout(0,0,w*55/100,h*24/100);
+                if(pack==0)getChildAt(10).layout(0,h*30/100,w*58/100,h*44/100);
+                else getChildAt(10).layout(0,0,w*55/100,h*24/100);
                 getChildAt(11).layout(w*65/100,0,w,h*20/100);
             }
         };root.addView(stage);
@@ -53,12 +54,19 @@ public class ThemeHome extends Activity {
         if(preview)drawer.setOnLongClickListener(v->{finish();return true;});
         refresh();
     }
+    public static class Preview extends ThemeHome {}
     private Button hit(){Button b=new Button(this);b.setBackgroundColor(0x00000000);b.setMinimumHeight(0);b.setMinimumWidth(0);return b;}
     private void refresh(){
         pack=preview?getIntent().getIntExtra("preview",3):getSharedPreferences("studio",0).getInt("active",3);
         pack=Math.max(0,Math.min(5,pack));art=new HomeAtlas(this,pack);
         for(int s=0;s<8;s++)stage.getChildAt(s+1).setContentDescription(PackArt.LABELS[art.glyph(s)]);
-        scene.invalidate();
+        Button drawer=(Button)stage.getChildAt(9);
+        android.graphics.drawable.GradientDrawable pill=new android.graphics.drawable.GradientDrawable();
+        pill.setCornerRadius(40*getResources().getDisplayMetrics().density);
+        pill.setColor(HomeAtlas.DARK[pack]);pill.setAlpha(235);
+        pill.setStroke(Math.max(1,Math.round(getResources().getDisplayMetrics().density)),HomeAtlas.LIGHT[pack]);
+        drawer.setBackground(pill);drawer.setTextColor(HomeAtlas.LIGHT[pack]);drawer.setPadding(0,0,0,0);
+        stage.requestLayout();scene.invalidate();
     }
     @Override protected void onResume(){super.onResume();refresh();tick.run();ThemeUpdates.check(this,()->runOnUiThread(()->{if(!isDestroyed())refresh();}));}
     @Override protected void onPause(){handler.removeCallbacks(tick);super.onPause();}
