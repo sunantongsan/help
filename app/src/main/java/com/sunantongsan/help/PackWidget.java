@@ -13,10 +13,12 @@ public class PackWidget extends AppWidgetProvider {
     public static class Clock1 extends PackWidget{} public static class Calendar1 extends PackWidget{}
     public static class Clock2 extends PackWidget{} public static class Calendar2 extends PackWidget{}
     public static class Clock3 extends PackWidget{} public static class Calendar3 extends PackWidget{}
+    public static class Clock4 extends PackWidget{} public static class Calendar4 extends PackWidget{}
+    public static class Clock5 extends PackWidget{} public static class Calendar5 extends PackWidget{}
     static final Class<?>[][] PROVIDERS={{Clock0.class,Calendar0.class},{Clock1.class,Calendar1.class},
-        {Clock2.class,Calendar2.class},{Clock3.class,Calendar3.class}};
+        {Clock2.class,Calendar2.class},{Clock3.class,Calendar3.class},{Clock4.class,Calendar4.class},{Clock5.class,Calendar5.class}};
     @Override public void onUpdate(Context ctx,AppWidgetManager manager,int[] ids){
-        for(int k=0;k<4;k++)for(int kind=0;kind<2;kind++)if(PROVIDERS[k][kind]==getClass()){
+        for(int k=0;k<PROVIDERS.length;k++)for(int kind=0;kind<2;kind++)if(PROVIDERS[k][kind]==getClass()){
             PackArt art=new PackArt(ctx,k);boolean calendar=kind==1;
             RemoteViews v=new RemoteViews(ctx.getPackageName(),calendar?R.layout.kit_calendar:R.layout.kit_clock);
             LocalDate date=LocalDate.now();

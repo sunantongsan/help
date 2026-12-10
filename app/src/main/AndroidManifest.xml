@@ -10,40 +10,56 @@
         <package android:name="jp.naver.line.android"/><package android:name="com.google.android.youtube"/>
         <package android:name="com.google.android.apps.bard"/><package android:name="com.google.android.googlequicksearchbox"/>
     </queries>
-    <application android:label="บ้านธีม คอลเลกชัน" android:icon="@drawable/studio_mark" android:theme="@android:style/Theme.Material.Light.NoActionBar" android:allowBackup="false">
+    <application android:label="บ้านธีม แกลเลอรี" android:icon="@drawable/studio_mark" android:theme="@android:style/Theme.Material.Light.NoActionBar" android:allowBackup="false">
         <activity android:name=".PackStudio" android:exported="true">
             <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
         </activity>
         <activity android:name=".Home" android:exported="true"/>
-        <receiver android:name=".PackWidget$Clock0" android:label="นาฬิกา · ชานชา" android:exported="false">
+        <receiver android:name=".PackWidget$Clock0" android:label="นาฬิกา · อดีต" android:exported="false">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/kit_clock"/>
         </receiver>
-        <receiver android:name=".PackWidget$Calendar0" android:label="ปฏิทิน · ชานชา" android:exported="false">
+        <receiver android:name=".PackWidget$Calendar0" android:label="ปฏิทิน · อดีต" android:exported="false">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/kit_calendar"/>
         </receiver>
-        <receiver android:name=".PackWidget$Clock1" android:label="นาฬิกา · วงโคจร" android:exported="false">
+        <receiver android:name=".PackWidget$Clock1" android:label="นาฬิกา · อนาคต" android:exported="false">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/kit_clock"/>
         </receiver>
-        <receiver android:name=".PackWidget$Calendar1" android:label="ปฏิทิน · วงโคจร" android:exported="false">
+        <receiver android:name=".PackWidget$Calendar1" android:label="ปฏิทิน · อนาคต" android:exported="false">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/kit_calendar"/>
         </receiver>
-        <receiver android:name=".PackWidget$Clock2" android:label="นาฬิกา · สวนเบอร์รี" android:exported="false">
+        <receiver android:name=".PackWidget$Clock2" android:label="นาฬิกา · การ์ตูน" android:exported="false">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/kit_clock"/>
         </receiver>
-        <receiver android:name=".PackWidget$Calendar2" android:label="ปฏิทิน · สวนเบอร์รี" android:exported="false">
+        <receiver android:name=".PackWidget$Calendar2" android:label="ปฏิทิน · การ์ตูน" android:exported="false">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/kit_calendar"/>
         </receiver>
-        <receiver android:name=".PackWidget$Clock3" android:label="นาฬิกา · เป็ดเดินแถว" android:exported="false">
+        <receiver android:name=".PackWidget$Clock3" android:label="นาฬิกา · เป็ดเป็ด" android:exported="false">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/kit_clock"/>
         </receiver>
-        <receiver android:name=".PackWidget$Calendar3" android:label="ปฏิทิน · เป็ดเดินแถว" android:exported="false">
+        <receiver android:name=".PackWidget$Calendar3" android:label="ปฏิทิน · เป็ดเป็ด" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/kit_calendar"/>
+        </receiver>
+        <receiver android:name=".PackWidget$Clock4" android:label="นาฬิกา · วิว" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/kit_clock"/>
+        </receiver>
+        <receiver android:name=".PackWidget$Calendar4" android:label="ปฏิทิน · วิว" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/kit_calendar"/>
+        </receiver>
+        <receiver android:name=".PackWidget$Clock5" android:label="นาฬิกา · ดอกไม้" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/kit_clock"/>
+        </receiver>
+        <receiver android:name=".PackWidget$Calendar5" android:label="ปฏิทิน · ดอกไม้" android:exported="false">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/kit_calendar"/>
         </receiver>

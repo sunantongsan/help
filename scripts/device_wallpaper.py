@@ -5,7 +5,7 @@ import time
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-package = 'com.sunantongsan.themestudio.collection'
+package = 'com.sunantongsan.themestudio.gallery'
 activity = package + '/com.sunantongsan.help.Home'
 def adb(*args):
     return subprocess.check_output(['adb', *args], text=True).strip()
@@ -64,10 +64,13 @@ def wait_for_pin():
 
 homes=adb('shell','cmd','package','query-activities','--components','-a','android.intent.action.MAIN','-c','android.intent.category.HOME')
 assert package not in homes
+adb('shell','wm','size','420x900')
 studio()
 find('คืนหน้าหลักเดิม')
+for name in ('อดีต','อนาคต','เป็ดเป็ด','วิว','ดอกไม้','การ์ตูน'):
+    find('เปิดชุด'+name)
 photo('collection-gallery')
-find('เปิดชุดเป็ดเดินแถว',True)
+find('เปิดชุดเป็ดเป็ด',True)
 find('วิดเจ็ต')
 photo('pack-studio')
 find('คืนหน้าหลักเดิม',True)
@@ -83,7 +86,7 @@ time.sleep(1)
 photo('pack-clock')
 assert 'PackWidget$Clock3' in adb('shell','dumpsys','appwidget')
 studio()
-if find('เปิดชุดเป็ดเดินแถว',attempts=2): find('เปิดชุดเป็ดเดินแถว',True)
+if find('เปิดชุดเป็ดเป็ด',attempts=2): find('เปิดชุดเป็ดเป็ด',True)
 find('พื้นหลัง',True)
 find('ตั้งวอลเปเปอร์ชุดนี้',True)
 find('ยกเลิก',True)

@@ -25,7 +25,7 @@ public class PackStudio extends Activity {
     @Override public void onCreate(Bundle state){
         super.onCreate(state);
         int saved=getSharedPreferences("studio",0).getInt("pack",3);
-        pack=Math.max(0,Math.min(3,getIntent().getIntExtra("pack",saved)));
+        pack=Math.max(0,Math.min(PackArt.NAMES.length-1,getIntent().getIntExtra("pack",saved)));
         detail=state!=null?state.getBoolean("detail"):getIntent().hasExtra("pack");
         if(state!=null){pack=state.getInt("pack",pack);tab=state.getInt("tab");}
         getWindow().setStatusBarColor(BG);getWindow().setNavigationBarColor(BG);
@@ -79,9 +79,9 @@ public class PackStudio extends Activity {
         ImageView logo=new ImageView(this);logo.setImageResource(R.drawable.studio_mark);head.addView(logo,new LinearLayout.LayoutParams(dp(34),dp(34)));
         TextView brand=label("บ้านธีม",21,FG,true);brand.setPadding(dp(8),0,0,0);
         head.addView(brand,new LinearLayout.LayoutParams(0,-2,1));head.addView(link("คืนหน้าหลักเดิม",this::restoreHome));
-        gap(page,14);page.addView(label("คอลเลกชันธีม",31,FG,true));gap(page,8);
-        int[] order={3,1,0,2};
-        for(int n=0;n<4;n+=2){
+        gap(page,5);page.addView(label("คอลเลกชันธีม",27,FG,true));gap(page,5);
+        int[] order={0,1,3,4,5,2};
+        for(int n=0;n<order.length;n+=2){
             LinearLayout line=row();line.setGravity(Gravity.TOP);page.addView(line);
             equal(line,collectionCard(order[n]),0);equal(line,collectionCard(order[n+1]),10);gap(page,12);
         }
@@ -91,17 +91,18 @@ public class PackStudio extends Activity {
         LinearLayout card=column();card.setBackground(bg(0xfffffdf7,16,0xffdddcd0));card.setClipToOutline(true);
         card.setContentDescription("เปิดชุด"+PackArt.NAMES[which]);card.setOnClickListener(v->openPack(which));
         int widthDp=Math.round(getResources().getDisplayMetrics().widthPixels/getResources().getDisplayMetrics().density);
-        int height=Math.min(236,Math.max(146,(widthDp-42)/2+12));
+        int height=Math.min(200,Math.max(110,(widthDp-42)*4/9));
         card.addView(new Cover(which,false),new LinearLayout.LayoutParams(-1,dp(height)));
         LinearLayout caption=row();caption.setPadding(dp(9),dp(6),dp(7),dp(8));card.addView(caption);
-        caption.addView(label(PackArt.NAMES[which],17,FG,true),new LinearLayout.LayoutParams(0,-2,1));
+        LinearLayout names=column();names.addView(label(PackArt.NAMES[which],17,FG,true));names.addView(label(PackArt.TITLES[which],12,0xff555d57,false));
+        caption.addView(names,new LinearLayout.LayoutParams(0,-2,1));
         TextView arrow=label("›",24,PackArt.INK[which],true);caption.addView(arrow);
         return card;
     }
     private void showDetail(){
         LinearLayout head=row();page.addView(head);head.addView(link("‹  คอลเลกชัน",()->{detail=false;render();}),
             new LinearLayout.LayoutParams(0,-2,1));head.addView(link("คืนหน้าหลักเดิม",this::restoreHome));
-        page.addView(label(PackArt.NAMES[pack],30,PackArt.INK[pack],true));gap(page,6);
+        page.addView(label(PackArt.NAMES[pack]+" · "+PackArt.TITLES[pack],24,PackArt.INK[pack],true));gap(page,6);
         Cover cover=new Cover(pack,true);cover.setBackground(bg(PackArt.PAPER[pack],18,0));cover.setClipToOutline(true);
         page.addView(cover,new LinearLayout.LayoutParams(-1,dp(164)));gap(page,12);
         String[] sections={"วิดเจ็ต","ไอคอน","พื้นหลัง"};LinearLayout tabs=row();tabs.setBackground(bg(0xffeae9de,16,0));
@@ -145,24 +146,19 @@ public class PackStudio extends Activity {
         drawing.text(c,LocalDate.now().format(DateTimeFormatter.ofPattern("EEE d MMM",PackArt.TH)),26,177,25,ink,false,false);return b;
     }
     private class Cover extends View {
-        final PackArt drawing;final Bitmap clock,month;final boolean wide;
-        final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG|Paint.FILTER_BITMAP_FLAG);
+        final PackArt drawing;final boolean wide;
         Cover(int which,boolean wide){
             super(PackStudio.this);drawing=new PackArt(PackStudio.this,which);this.wide=wide;
-            clock=clockSample(drawing);month=wide?drawing.month(LocalDate.now()):null;
         }
         @Override protected void onDraw(Canvas c){
             int w=getWidth(),h=getHeight();drawing.wallpaper(c,w,h);c.save();
-            float sw=wide?340:154,sh=wide?164:178;
-            float scale=Math.min(w/sw,h/sh);c.translate((w-sw*scale)/2,(h-sh*scale)/2);c.scale(scale,scale);
-            if(wide){
-                c.rotate(-4,92,67);c.drawBitmap(clock,null,new RectF(18,15,177,112),paint);c.rotate(4,92,67);
-                c.save();c.rotate(5,249,68);c.drawBitmap(month,null,new RectF(191,14,327,116),paint);c.restore();
-                for(int n=0;n<5;n++)drawing.icon(c,n,38+57*n,115,40);
-            }else{
-                c.save();c.rotate(drawing.k%2==0?-5:4,79,64);c.drawBitmap(clock,null,new RectF(12,27,141,106),paint);c.restore();
-                for(int n=0;n<3;n++)drawing.icon(c,n,14+n*44,121,38);
-            }
+            // Keep the illustration visible and preview the actual shortcuts on its lower edge.
+            int count=wide?5:3;float size=Math.min(h*.23f,w/(count+1.8f));
+            float inset=size*.19f,barW=count*(size+inset)+inset,barH=size+inset*2;
+            float left=(w-barW)/2,top=h-barH-h*.045f;
+            Paint glass=new Paint(Paint.ANTI_ALIAS_FLAG);glass.setColor(0xa51d2624);
+            c.drawRoundRect(left,top,left+barW,top+barH,inset*2,inset*2,glass);
+            for(int i=0;i<count;i++)drawing.icon(c,i,left+inset+i*(size+inset),top+inset,size);
             c.restore();
         }
     }
@@ -177,7 +173,7 @@ public class PackStudio extends Activity {
         AppWidgetManager m=getSystemService(AppWidgetManager.class);
         try{if(m!=null&&m.isRequestPinAppWidgetSupported()&&m.requestPinAppWidget(new ComponentName(this,PackWidget.PROVIDERS[pack][type]),null,null))return;}
         catch(IllegalStateException|SecurityException ignored){}
-        new AlertDialog.Builder(this).setMessage("กดพื้นที่ว่างบนหน้าหลักค้าง เลือก วิดเจ็ต → บ้านธีม คอลเลกชัน → "+
+        new AlertDialog.Builder(this).setMessage("กดพื้นที่ว่างบนหน้าหลักค้าง เลือก วิดเจ็ต → บ้านธีม แกลเลอรี → "+
             (type==0?"นาฬิกา":"ปฏิทิน")+" · "+PackArt.NAMES[pack]).setPositiveButton("ตกลง",null).show();
     }
     private void confirmWallpaper(){
