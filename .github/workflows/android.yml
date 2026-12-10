@@ -94,16 +94,13 @@ jobs:
           arch: x86_64
           target: google_apis
           script: |
+            if [ "${{ matrix.api }}" = 36 ]; then adb shell svc wifi disable && adb shell svc data disable; fi
             adb install apk/app-debug.apk
             adb shell am start -W -n com.sunantongsan.themestudio.wallpaper/com.sunantongsan.help.Home
             for attempt in $(seq 1 14); do adb shell uiautomator dump --compressed /sdcard/home-ui.xml >/dev/null 2>&1 || true; adb shell cat /sdcard/home-ui.xml > /tmp/home-ui.xml; grep -q 'เกมเป็ดเป็ด' /tmp/home-ui.xml && break; sleep 2; done
             adb logcat -d -s chromium:I AndroidRuntime:E | tail -60
             grep -q 'เกมเป็ดเป็ด' /tmp/home-ui.xml && grep -q 'อนาคต' /tmp/home-ui.xml && grep -q 'การ์ตูน' /tmp/home-ui.xml && grep -q 'ย้อนยุค' /tmp/home-ui.xml
-            for attempt in $(seq 1 25); do adb shell run-as com.sunantongsan.themestudio.wallpaper cat shared_prefs/theme-content-v1.xml 2>/dev/null | grep -q revision && break; sleep 2; done
-            adb logcat -d -s BaanThemePatch
-            adb shell run-as com.sunantongsan.themestudio.wallpaper cat shared_prefs/theme-content-v1.xml | grep -q revision
-            adb shell run-as com.sunantongsan.themestudio.wallpaper cat shared_prefs/theme-content-v1.xml > /tmp/theme-state.xml
-            python3 -c 'import json, xml.etree.ElementTree as X; print(json.loads(X.parse("/tmp/theme-state.xml").find("string[@name=\"manifest\"]").text)["collections"][0]["subtitle"])' > /tmp/expected-label
+            bash scripts/check_theme_channel.sh ${{ matrix.api }}
             adb shell svc wifi disable
             adb shell svc data disable
             adb shell am force-stop com.sunantongsan.themestudio.wallpaper
