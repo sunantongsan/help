@@ -88,7 +88,7 @@ function catalog(){
  '<button data-family="'+i+'" aria-label="เปิดธีม'+esc(f.title)+' · '+esc(f.subtitle)+'" aria-pressed="'+(i===skin)+'">'+icon(identities[i].mark)+'<span>'+esc(f.title)+'</span></button>').join('');
  return '<section class="skin-palette"><h2>'+esc(patch.heading||'เลือกธีมหน้าจอ')+'</h2><div class="skin-tabs">'+tabs+'</div></section>'+
  '<section class="art-clock"><img src="'+portrait(scene)+'" alt="'+scenes[scene]+'"><div class="face"><strong class="live-time">'+clockTime()+'</strong><span>'+day+'</span></div><div class="art-caption">'+icon(identities[skin].mark)+'<b>'+scenes[scene]+'</b></div></section>'+
- '<div class="home-actions"><button class="cta" id="use-home">'+icon('house')+' ใช้ธีมหน้าหลัก</button><button class="secondary" id="choose-scene">'+icon('grid')+' เลือกฉาก</button></div>'+
+ '<div class="home-actions"><button class="cta" id="use-home">'+icon('house')+' ชุดวิดเจ็ตและไอคอน</button><button class="secondary" id="choose-scene">'+icon('grid')+' เลือกฉาก</button></div>'+
  '<button class="secondary" id="apply-theme">'+(mode==='3d'?'ตั้งวอลเปเปอร์ 3D':'ตั้งเป็นวอลเปเปอร์')+'</button>'+
  '<div class="companion-actions"><button id="talk"><img src="'+art('pets',pet)+'" alt=""><span>คุยกับ'+pets[pet]+'</span>'+icon('voice')+'</button><button data-tool="7">'+icon('phone')+'<span>คนในบ้าน</span></button><button data-tool="6">'+icon('clock')+'<span>นัดหมาย</span></button></div>';
 }
@@ -133,7 +133,7 @@ function accessories(){
  action('เพิ่มไอคอนทางลัด',()=>{modal('เลือกไอคอนบนหน้าจอ');['โทรศัพท์','นัดหมาย','คนในบ้าน'].forEach((t,i)=>action(t,()=>{closeSheet();house.pinIcon(i,familyOf(scene))},'secondary'))},'secondary');
  action('ตั้งวอลเปเปอร์ภาพเคลื่อนไหว',()=>{closeSheet();house.setSelectedWallpaper(scene,pet,'panorama')},'secondary');
 }
-function applyButton(){return '<button class="cta wallpaper-cta" id="use-home">'+icon('house')+' ใช้ธีมหน้าหลัก</button><button class="secondary" id="apply-theme">'+(mode==='3d'?'ตั้งวอลเปเปอร์ 3D':'ตั้งเป็นวอลเปเปอร์')+'</button>'}
+function applyButton(){return '<button class="cta wallpaper-cta" id="use-home">'+icon('house')+' ชุดวิดเจ็ตและไอคอน</button><button class="secondary" id="apply-theme">'+(mode==='3d'?'ตั้งวอลเปเปอร์ 3D':'ตั้งเป็นวอลเปเปอร์')+'</button>'}
 function startWorld(){
  const canvas=$('#village');
  if(!canvas)return;
@@ -212,7 +212,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if(b.dataset.tool!==undefined)tool(Number(b.dataset.tool));
  else if(b.dataset.mode){mode=b.dataset.mode;save('skinMode'+skin,mode);render()}
  else if(b.id==='screen-preview'){screenPreview=!screenPreview;render()}
- else if(b.id==='use-home'){if(house?.previewHome)house.previewHome(scene);else{modal('ธีมหน้าหลัก');panel('เปิดบ้านธีมบน Android เพื่อทดลองหน้าหลักและเปิดแอปในเครื่อง')}}
+ else if(b.id==='use-home'){if(house?.openStudio)house.openStudio(scene);else{modal('ธีมหน้าหลัก');panel('เปิดบ้านธีมบน Android เพื่อเพิ่มวิดเจ็ต ไอคอน และวอลเปเปอร์')}}
  else if(b.id==='apply-theme'){applyTheme()}
  else if(b.id==='accessories'){accessories()}
  else if(b.id==='edit-pet'){showPage('dress')}

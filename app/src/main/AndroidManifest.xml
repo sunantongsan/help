@@ -2,27 +2,51 @@
     <uses-permission android:name="android.permission.SET_WALLPAPER"/>
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <queries>
-        <intent><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.HOME"/></intent>
+        <intent><action android:name="android.intent.action.SHOW_ALARMS"/></intent>
+        <intent><action android:name="android.intent.action.VIEW"/><data android:scheme="content" android:host="com.android.calendar"/></intent>
         <intent><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent>
         <intent><action android:name="android.speech.RecognitionService"/></intent>
         <intent><action android:name="android.intent.action.TTS_SERVICE"/></intent>
         <package android:name="jp.naver.line.android"/><package android:name="com.google.android.youtube"/>
         <package android:name="com.google.android.apps.bard"/><package android:name="com.google.android.googlequicksearchbox"/>
     </queries>
-    <application android:label="บ้านธีม โฮม" android:icon="@drawable/studio_mark" android:theme="@android:style/Theme.Material.Light.NoActionBar" android:allowBackup="false">
-        <activity android:name=".Home" android:exported="true">
+    <application android:label="บ้านธีม สตูดิโอ" android:icon="@drawable/studio_mark" android:theme="@android:style/Theme.Material.Light.NoActionBar" android:allowBackup="false">
+        <activity android:name=".PackStudio" android:exported="true">
             <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
         </activity>
-        <activity android:name=".ThemePreview" android:exported="false"/>
-        <activity android:name=".ThemeHome" android:label="บ้านธีม" android:exported="true"
-            android:launchMode="singleTask" android:taskAffinity="com.sunantongsan.help.hometask"
-            android:excludeFromRecents="true">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN"/>
-                <category android:name="android.intent.category.HOME"/>
-                <category android:name="android.intent.category.DEFAULT"/>
-            </intent-filter>
-        </activity>
+        <activity android:name=".Home" android:exported="true"/>
+        <receiver android:name=".PackWidget$Clock0" android:label="นาฬิกา · ชานชา" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/kit_clock"/>
+        </receiver>
+        <receiver android:name=".PackWidget$Calendar0" android:label="ปฏิทิน · ชานชา" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/kit_calendar"/>
+        </receiver>
+        <receiver android:name=".PackWidget$Clock1" android:label="นาฬิกา · วงโคจร" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/kit_clock"/>
+        </receiver>
+        <receiver android:name=".PackWidget$Calendar1" android:label="ปฏิทิน · วงโคจร" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/kit_calendar"/>
+        </receiver>
+        <receiver android:name=".PackWidget$Clock2" android:label="นาฬิกา · สวนเบอร์รี" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/kit_clock"/>
+        </receiver>
+        <receiver android:name=".PackWidget$Calendar2" android:label="ปฏิทิน · สวนเบอร์รี" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/kit_calendar"/>
+        </receiver>
+        <receiver android:name=".PackWidget$Clock3" android:label="นาฬิกา · เป็ดเดินแถว" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/kit_clock"/>
+        </receiver>
+        <receiver android:name=".PackWidget$Calendar3" android:label="ปฏิทิน · เป็ดเดินแถว" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/kit_calendar"/>
+        </receiver>
         <receiver android:name=".HouseWidget" android:exported="false">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget"/>

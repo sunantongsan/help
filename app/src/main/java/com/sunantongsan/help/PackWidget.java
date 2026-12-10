@@ -1,0 +1,32 @@
+package com.sunantongsan.help;
+
+import android.app.PendingIntent;
+import android.appwidget.*;
+import android.content.*;
+import android.provider.CalendarContract;
+import android.provider.AlarmClock;
+import android.widget.RemoteViews;
+import java.time.LocalDate;
+
+public class PackWidget extends AppWidgetProvider {
+    public static class Clock0 extends PackWidget{} public static class Calendar0 extends PackWidget{}
+    public static class Clock1 extends PackWidget{} public static class Calendar1 extends PackWidget{}
+    public static class Clock2 extends PackWidget{} public static class Calendar2 extends PackWidget{}
+    public static class Clock3 extends PackWidget{} public static class Calendar3 extends PackWidget{}
+    static final Class<?>[][] PROVIDERS={{Clock0.class,Calendar0.class},{Clock1.class,Calendar1.class},
+        {Clock2.class,Calendar2.class},{Clock3.class,Calendar3.class}};
+    @Override public void onUpdate(Context ctx,AppWidgetManager manager,int[] ids){
+        for(int k=0;k<4;k++)for(int kind=0;kind<2;kind++)if(PROVIDERS[k][kind]==getClass()){
+            PackArt art=new PackArt(ctx,k);boolean calendar=kind==1;
+            RemoteViews v=new RemoteViews(ctx.getPackageName(),calendar?R.layout.kit_calendar:R.layout.kit_clock);
+            LocalDate date=LocalDate.now();
+            if(calendar){v.setImageViewBitmap(R.id.kitCalendar,art.month(date));v.setContentDescription(R.id.kitCalendar,"ปฏิทิน "+date);}
+            else{v.setImageViewBitmap(R.id.kitPlate,art.clockPlate());v.setTextViewText(R.id.kitName,PackArt.NAMES[k]);
+                for(int id:new int[]{R.id.kitName,R.id.kitTime,R.id.kitDate})v.setTextColor(id,PackArt.PAPER[k]);}
+            Intent open=calendar?new Intent(Intent.ACTION_VIEW,ContentUris.withAppendedId(CalendarContract.CONTENT_URI.buildUpon().appendPath("time").build(),System.currentTimeMillis())):new Intent(AlarmClock.ACTION_SHOW_ALARMS);
+            if(open.resolveActivity(ctx.getPackageManager())==null)open=new Intent(ctx,PackStudio.class).putExtra("pack",k);
+            v.setOnClickPendingIntent(calendar?R.id.kitCalendar:R.id.kitRoot,PendingIntent.getActivity(ctx,120+k*2+kind,open,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE));
+            manager.updateAppWidget(ids,v);return;
+        }
+    }
+}

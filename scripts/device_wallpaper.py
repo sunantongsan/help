@@ -5,7 +5,7 @@ import time
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-package = 'com.sunantongsan.themestudio.launcher'
+package = 'com.sunantongsan.themestudio.packs'
 activity = package + '/com.sunantongsan.help.Home'
 def adb(*args):
     return subprocess.check_output(['adb', *args], text=True).strip()
@@ -46,13 +46,57 @@ def home_wall_ids():
     if not ids: raise AssertionError(state[:10000])
     return ids
 
-# A freshly provisioned device can leave HOME unassigned when a second launcher
-# appears. Start the wallpaper checks on the system launcher as a configured phone would.
-candidates=adb('shell','cmd','package','query-activities','--components','-a',
-               'android.intent.action.MAIN','-c','android.intent.category.HOME').splitlines()
-stock=next(line.strip() for line in candidates
-           if '/' in line and line.strip().split('/')[0] in ('com.google.android.apps.nexuslauncher','com.android.launcher3'))
-adb('shell','cmd','package','set-home-activity',stock)
+def studio():
+    adb('shell','am','start','-W','-n',package+'/com.sunantongsan.help.PackStudio')
+
+def wait_for_pin():
+    for _ in range(3):
+        for label in ('Add to Home screen','Add automatically','Add','Create'):
+            if find(label,True,attempts=1): return
+    raise AssertionError('Missing Android pin confirmation')
+
+homes=adb('shell','cmd','package','query-activities','--components','-a','android.intent.action.MAIN','-c','android.intent.category.HOME')
+assert package not in homes
+studio()
+find('คืนหน้าหลักเดิม')
+find('เป็ดเดินแถว',True)
+photo('pack-studio')
+find('คืนหน้าหลักเดิม',True)
+time.sleep(.7)
+focus=adb('shell','dumpsys','window')
+assert any('mCurrentFocus=' in line and ('settings' in line.lower() or 'permissioncontroller' in line.lower()) for line in focus.splitlines())
+adb('shell','input','keyevent','KEYCODE_BACK')
+find('เพิ่มนาฬิกา',True)
+wait_for_pin()
+time.sleep(1)
+adb('shell','input','keyevent','KEYCODE_HOME')
+time.sleep(1)
+photo('pack-clock')
+assert 'PackWidget$Clock3' in adb('shell','dumpsys','appwidget')
+studio()
+find('ตั้งวอลเปเปอร์ชุดนี้',True)
+find('ยกเลิก',True)
+before=home_wall_ids()
+find('ตั้งวอลเปเปอร์ชุดนี้',True)
+find('ตั้งพื้นหลัง',True)
+for _ in range(12):
+    if home_wall_ids()[0]!=before[0]: break
+    time.sleep(.4)
+else: raise AssertionError('Pack wallpaper did not apply')
+for _ in range(4):
+    if find('เลือกไอคอนโทรศัพท์',attempts=1): break
+    adb('shell','input','swipe','150','500','150','180','400')
+    if find('คลังภาพเดิมและตัวช่วย',attempts=1): break
+find('เลือกไอคอนโทรศัพท์',True)
+find('ใช้ไอคอนนี้เปิดแอปใด')
+find('Camera',True)
+wait_for_pin()
+time.sleep(.8)
+assert 'kit.3.0.' in adb('shell','dumpsys','shortcut')
+adb('shell','input','keyevent','KEYCODE_HOME')
+time.sleep(.7)
+photo('pack-on-system-home')
+print('Verified system HOME settings, clock pin, app shortcut and pack wallpaper',flush=True)
 
 adb('shell','am','force-stop',package)
 adb('shell','am','start','-W','-n',activity)
@@ -99,49 +143,3 @@ else:
 adb('shell','input','keyevent','KEYCODE_HOME');time.sleep(2)
 photo('home-3d')
 print('Confirmed active 3D wallpaper on launcher',flush=True)
-
-# Open the real themed home via the editor, then verify Android's HOME dispatch.
-adb('shell','am','force-stop',package)
-adb('shell','am','start','-W','-n',activity)
-find('เลือกธีมต่อ',True)
-find('เปิดธีมเกมเป็ดเป็ด',True)
-find('ใช้ธีมหน้าหลัก',True)
-find('กองบัญชาการเป็ด')
-find('ใช้หน้าหลักนี้',True)
-for attempt in range(15):
-    focus=adb('shell','dumpsys','window')
-    if any(('permissioncontroller' in line or 'RoleRequestActivity' in line) and 'mCurrentFocus=' in line
-           for line in focus.splitlines()): break
-    time.sleep(.3)
-else: raise AssertionError('Android did not open its HOME role selector')
-find('Cancel',True)
-find('ใช้หน้าหลักนี้',True)
-find('บ้านธีม โฮม',True)
-find('Set as default',True)
-find('เลือกธีม')
-adb('shell','input','keyevent','KEYCODE_HOME')
-find('กองบัญชาการเป็ด')
-photo('duck-launcher')
-find('ทุกแอป',True)
-find('ปิด')
-tree=ET.fromstring(adb('shell','cat','/sdcard/wall-flow.xml'))
-drawer=next(node for node in tree.iter('node') if node.get('class')=='android.widget.ListView')
-entry=next(node for node in drawer.iter('node') if node.get('text') and node.get('bounds'))
-x1,y1,x2,y2=map(int,re.findall(r'-?\d+',entry.get('bounds')))
-adb('shell','input','tap',str((x1+x2)//2),str((y1+y2)//2))
-time.sleep(1)
-adb('shell','input','keyevent','KEYCODE_HOME')
-find('โทรศัพท์',True)
-time.sleep(1)
-focus=adb('shell','dumpsys','window','windows')
-focused=[line for line in focus.splitlines() if 'mCurrentFocus=' in line and 'null' not in line]
-if focused: assert package not in focused[0], focused[0]
-adb('shell','input','keyevent','KEYCODE_HOME')
-find('เลือกธีม',True)
-find('เปิดธีมอนาคต',True)
-find('ใช้ธีมหน้าหลัก',True)
-find('ใช้หน้าหลักนี้',True)
-find('สถานีอรุณ')
-find('เลือกธีม')
-photo('space-launcher')
-print('Confirmed theme preview, cancellation, HOME dispatch, app drawer and theme switch',flush=True)
