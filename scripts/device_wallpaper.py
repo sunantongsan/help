@@ -5,7 +5,7 @@ import time
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-package = 'com.sunantongsan.themestudio.wallpaper'
+package = 'com.sunantongsan.themestudio.launcher'
 activity = package + '/com.sunantongsan.help.Home'
 def adb(*args):
     return subprocess.check_output(['adb', *args], text=True).strip()

@@ -3,7 +3,7 @@ android {
     namespace 'com.sunantongsan.help'
     compileSdk 35
     buildTypes {
-        debug { applicationIdSuffix ".wallpaper" }
+        debug { applicationIdSuffix ".launcher" }
     }
     defaultConfig {
         applicationId 'com.sunantongsan.themestudio'

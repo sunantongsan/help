@@ -19,6 +19,7 @@ public class ThemeHome extends Activity {
     private static final int[] ACCENT={0xfff7da99,0xff9de8ef,0xffffd8e2,0xfff6d27b};
     private static final int[] CORNER={8,3,27,9};
     private static final String[] FONTS={"serif","sans-serif-condensed","sans-serif-rounded","sans-serif-condensed"};
+    private static final int[] MARKS={R.drawable.mark_bus,R.drawable.mark_orbit,R.drawable.mark_berry,R.drawable.mark_duck};
     private static final int[] ICONS={R.drawable.launch_phone,R.drawable.launch_mail,R.drawable.launch_camera,R.drawable.launch_grid};
     private static final String[] LABELS={"โทรศัพท์","ข้อความ","กล้อง","ทุกแอป"};
     int scene,skin;
@@ -101,6 +102,9 @@ public class ThemeHome extends Activity {
         LinearLayout top=row();content.addView(top);
         TextView name=text(NAMES[skin],17,ACCENT[skin]);name.setTypeface(Typeface.DEFAULT,Typeface.BOLD);
         name.setShadowLayer(dp(3),0,1,0xff141812);
+        Drawable emblem=getDrawable(MARKS[skin]).mutate();emblem.setTint(ACCENT[skin]);
+        emblem.setBounds(0,0,dp(24),dp(24));name.setCompoundDrawablePadding(dp(8));
+        name.setCompoundDrawables(emblem,null,null,null);
         top.addView(name,new LinearLayout.LayoutParams(0,-2,1));addControls(top);
         TextClock time=new TextClock(this);time.setFormat12Hour("HH:mm");time.setFormat24Hour("HH:mm");
         time.setTextSize(62);time.setTextColor(0xfffff9ef);time.setIncludeFontPadding(false);
